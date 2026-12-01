@@ -1,0 +1,38 @@
+{
+  "title": "Wisdom in Spanish and Portuguese",
+  "summary": "/tol greet es or pt greets a player in Spanish or Portuguese, and a request in that language gets a proverb written in it, never a translation.",
+  "addons": [
+    "TaurenOfTheLake"
+  ],
+  "setup": {
+    "world": {
+      "base": "default",
+      "set": {
+        "target": { "name": "Lucía", "level": 60, "faction": "Horde", "race": "Tauren" }
+      }
+    }
+  },
+  "steps": [
+    { "say": "You're targeting Lucía, who plays in Spanish.", "hold": 3 },
+    { "slash": "/tol greet es", "say": "/tol greet es whispers her the greeting in Spanish." },
+    { "expect": { "chat": "To [Lucía]: Hola, soy tu Tauren del Lago. Pídeme sabiduría cuando quieras: solo responde \"Dame tu sabiduría\"." } },
+    { "expect": { "lua": "TaurenOfTheLakeDB.greeted['lucía']", "equals": "es" } },
+    { "run": "DEFAULT_CHAT_FRAME:AddMessage('|cffff80ff[Lucía] whispers: dame tu sabiduría|r')" },
+    { "event": "CHAT_MSG_WHISPER", "args": "\"dame tu sabiduría\", \"Lucía-Forever\"", "say": "She asks in Spanish..." },
+    { "wait": { "for": { "chat": "To [Lucía-Forever]: El Tauren del Lago dice: \"" }, "timeout": 5 }, "say": "...and gets a Spanish refrán back, signed by the lake." },
+    { "expect": { "lua": "TaurenOfTheLakeDB.decks.es.pos", "equals": 1 } },
+    { "wait": 9 },
+    { "slash": "/tol greet pt", "say": "/tol greet pt does the same in Portuguese." },
+    { "expect": { "chat": "To [Lucía]: Olá, eu sou o seu Tauren do Lago." } },
+    { "run": "DEFAULT_CHAT_FRAME:AddMessage('|cffff80ff[Lucía] whispers: me dê sua sabedoria|r')" },
+    { "event": "CHAT_MSG_WHISPER", "args": "\"me dê sua sabedoria\", \"Lucía-Forever\"" },
+    { "wait": { "for": { "chat": "To [Lucía-Forever]: O Tauren do Lago diz: \"" }, "timeout": 5 }, "say": "A Portuguese request gets a Portuguese provérbio." },
+    { "expect": { "lua": "TaurenOfTheLakeDB.decks.pt.pos", "equals": 1 } },
+    { "slash": "/tol greet", "say": "Plain /tol greet is English, as before." },
+    { "expect": { "chat": "To [Lucía]: Hello, I am your Tauren of the Lake." } },
+    { "slash": "/tol greet fr" },
+    { "expect": { "chat": "Unknown language \"fr\"" } },
+    { "expect": { "lua": "TaurenOfTheLakeDB.stats.answers", "equals": 2 } },
+    { "say": "Each language has its own quotes: Spanish refranes and writers like Cervantes and Machado, Portuguese provérbios and Pessoa.", "hold": 4 }
+  ]
+}
