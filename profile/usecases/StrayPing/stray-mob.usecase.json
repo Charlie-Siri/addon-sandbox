@@ -1,6 +1,6 @@
 {
   "title": "Find the mob nobody is fighting",
-  "summary": "When your group is in combat but nobody has dealt or taken damage for 5 seconds, Stray Ping finds the stray mob, tells the party and pings it.",
+  "summary": "When your group is in combat but nobody has dealt or taken damage for 5 seconds, and the mob left behind is low on health, Stray Ping finds it, tells the party and pings it.",
   "addons": ["StrayPing"],
   "setup": {
     "world": {
@@ -9,6 +9,7 @@
         "player.zone": "The Barrens",
         "player.subZone": "Razormane Grounds",
         "player.leader": true,
+        "player.inCombat": true,
         "party": [
           { "name": "Gorrak", "class": "WARRIOR", "health": 5200, "healthMax": 5200 },
           { "name": "Seylin", "class": "MAGE", "health": 3100, "healthMax": 3100 }
@@ -28,10 +29,13 @@
     { "wait": 1 },
     { "world": { "hit": { "from": "party1", "to": "enemy:1", "amount": 200 } } },
     { "expect": { "lua": "UnitIsDead('enemy:1')" } },
-    { "say": "The Quilboar is down, but the Hunter that joined the fight stands back where nobody sees it. The group stays in combat.", "hold": 5 },
+    { "say": "The Quilboar is down. The Hunter that joined the fight stands back at full health: no alert, it will come to you.", "hold": 5 },
+    { "wait": 3 },
+    { "expect": { "lua": "not StrayPingButton.glow:IsShown()" } },
+    { "say": "Seylin's Fireball takes the Hunter to 15% health, and it runs off where nobody sees it.", "world": { "hit": { "from": "party2", "to": "enemy:2", "amount": 680, "spell": "Fireball" } }, "hold": 3 },
     { "wait": { "for": { "chat": "Stuck in combat" }, "timeout": 10 } },
-    { "say": "After 5 seconds with no damage, Stray Ping finds the stray mob and says so, in your chat and in party chat.", "hold": 5 },
-    { "expect": { "chat": "Razormane Hunter has nobody on it" } },
+    { "say": "After 5 seconds with no damage and a wounded mob left behind, Stray Ping says so, in your chat and in party chat.", "hold": 5 },
+    { "expect": { "chat": "Razormane Hunter has nobody on it (15% health)" } },
     { "expect": { "lua": "StrayPingDB.autoPingResult", "equals": "blocked" } },
     { "say": "The game doesn't let addons ping on their own, so the ping button lights up instead.", "at": { "frame": "StrayPingButton" } },
     { "hover": { "frame": "StrayPingButton" } },
