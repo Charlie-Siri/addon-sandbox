@@ -506,7 +506,7 @@ local function Unit(unit)
     if unit == "player" then return Player() end
     if unit == "npc" then
         local m = S.openMerchant
-        if m then return { name = m.name, level = 60, npc = true } end
+        if m then return { name = m.name, level = 60, npc = true, npcID = m.npcID } end
         return S.openNPC
     end
     if unit == "target" then return S.world.target end

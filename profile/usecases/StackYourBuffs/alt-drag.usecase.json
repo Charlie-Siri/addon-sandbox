@@ -1,0 +1,193 @@
+{
+  "title": "Hold Alt and drag the icons anywhere",
+  "summary": "No need to unlock: hold Alt (or Ctrl or Shift, your choice) and drag any icon to move the reminder rows. The position is saved.",
+  "addons": [
+    "StackYourBuffs"
+  ],
+  "setup": {
+    "world": "default"
+  },
+  "steps": [
+    {
+      "say": "/syb test shows a preview of the reminder icons.",
+      "slash": "/syb test"
+    },
+    {
+      "expect": {
+        "shown": {
+          "frame": "StackYourBuffsButton1"
+        }
+      }
+    },
+    {
+      "expect": {
+        "lua": "StackYourBuffsDB.settings.locked",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "lua": "StackYourBuffsButton1:GetAttribute('alt-type1')",
+        "equals": "sybmove"
+      }
+    },
+    {
+      "drag": {
+        "frame": "StackYourBuffsButton1"
+      },
+      "to": {
+        "dx": 0,
+        "dy": 280
+      },
+      "alt": true,
+      "say": "Hold Alt and drag any icon: the rows follow the mouse."
+    },
+    {
+      "expect": {
+        "lua": "StackYourBuffsRow:GetTop() < 470"
+      }
+    },
+    {
+      "expect": {
+        "lua": "StackYourBuffsDB.settings.point[2]",
+        "equals": "BOTTOMLEFT"
+      }
+    },
+    {
+      "expect": {
+        "lua": "(function() SYB_TEST_TOP = StackYourBuffsRow:GetTop() return true end)()"
+      }
+    },
+    {
+      "drag": {
+        "frame": "StackYourBuffsButton2"
+      },
+      "to": {
+        "dx": 200,
+        "dy": -150
+      },
+      "say": "Without Alt, dragging does nothing: the icons can't be moved by accident."
+    },
+    {
+      "expect": {
+        "lua": "math.abs(StackYourBuffsRow:GetTop() - SYB_TEST_TOP) < 1"
+      }
+    },
+    {
+      "say": "Prefer another key? /syb dragkey ctrl (or shift, alt, off), or the options window.",
+      "slash": "/syb dragkey ctrl"
+    },
+    {
+      "expect": {
+        "chat": "Hold Ctrl and drag any icon to move the rows."
+      }
+    },
+    {
+      "expect": {
+        "lua": "StackYourBuffsButton1:GetAttribute('ctrl-type1') == 'sybmove' and StackYourBuffsButton1:GetAttribute('alt-type1') == nil"
+      }
+    },
+    {
+      "wait": 6
+    },
+    {
+      "hover": {
+        "frame": "StackYourBuffsButton1"
+      },
+      "say": "The tooltip reminds you how."
+    },
+    {
+      "expect": {
+        "tooltip": [
+          "Ctrl+drag: move the rows."
+        ]
+      }
+    },
+    {
+      "drag": {
+        "frame": "StackYourBuffsButton1"
+      },
+      "to": {
+        "dx": 0,
+        "dy": -200
+      },
+      "ctrl": true
+    },
+    {
+      "expect": {
+        "lua": "StackYourBuffsRow:GetTop() > SYB_TEST_TOP + 150"
+      }
+    },
+    {
+      "expect": {
+        "lua": "StackYourBuffsButton1.rec and StackYourBuffsButton1.rec.key",
+        "equals": "DRUID_MOTW"
+      }
+    },
+    {
+      "click": {
+        "frame": "StackYourBuffsButton1"
+      },
+      "ctrl": true,
+      "say": "A Ctrl+click doesn't cast: only a plain click fixes the buff."
+    },
+    {
+      "wait": 2
+    },
+    {
+      "expect": {
+        "lua": "StackYourBuffsButton1.rec and StackYourBuffsButton1.rec.key",
+        "equals": "DRUID_MOTW"
+      }
+    },
+    {
+      "click": {
+        "frame": "StackYourBuffsButton1"
+      }
+    },
+    {
+      "wait": 2
+    },
+    {
+      "expect": {
+        "lua": "not (StackYourBuffsButton1.rec and StackYourBuffsButton1.rec.key == 'DRUID_MOTW')"
+      }
+    },
+    {
+      "world": {
+        "combat": true
+      },
+      "say": "In combat the icons are locked: the game doesn't let addons move them."
+    },
+    {
+      "expect": {
+        "lua": "(function() SYB_TEST_TOP = StackYourBuffsRow:GetTop() return true end)()"
+      }
+    },
+    {
+      "drag": {
+        "frame": "StackYourBuffsButton1"
+      },
+      "to": {
+        "dx": 0,
+        "dy": 150
+      },
+      "ctrl": true
+    },
+    {
+      "expect": {
+        "lua": "math.abs(StackYourBuffsRow:GetTop() - SYB_TEST_TOP) < 1"
+      }
+    },
+    {
+      "expect": {
+        "chat": "The rows can't be moved in combat."
+      }
+    },
+    {
+      "expect": {
+        "noErrors": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,169 @@
+{
+  "title": "Every recipe you're missing, and how to get it",
+  "summary": "Missing Recipes lists the recipes your professions still lack and everything needed to learn each one, and records vendor stock when you visit.",
+  "addons": [
+    "MissingRecipes"
+  ],
+  "setup": {
+    "world": "fixtures/alchemist.world.json",
+    "wait": 2
+  },
+  "steps": [
+    {
+      "say": "Type /mr to open Missing Recipes.",
+      "slash": "/mr"
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "Missing Recipes"
+        },
+        "noErrors": true
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "Ready to learn"
+        }
+      }
+    },
+    {
+      "say": "One tab per profession, with how many recipes you're missing. The list is grouped: ready to learn now, within 25 skill points, and later.",
+      "at": {
+        "text": "Ready to learn"
+      }
+    },
+    {
+      "click": {
+        "text": "Search recipes"
+      },
+      "say": "Search for a recipe."
+    },
+    {
+      "type": "rage"
+    },
+    {
+      "click": {
+        "text": "Rage Potion",
+        "within": "MissingRecipesFrame",
+        "nth": 2
+      },
+      "say": "Click it: the right side shows everything you need to learn it."
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "Requirements"
+        }
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "Stock: not checked yet"
+        }
+      }
+    },
+    {
+      "say": "Requirements are checked against your character: skill, level, reputation, cost. Below are the places to get it, with map coordinates you can click.",
+      "at": {
+        "text": "Requirements"
+      }
+    },
+    {
+      "world": {
+        "open": "merchant",
+        "name": "Hagrus"
+      },
+      "say": "Visit a vendor that sells recipes."
+    },
+    {
+      "wait": 1
+    },
+    {
+      "expect": {
+        "chat": "This vendor sells 1 recipe you're missing"
+      }
+    },
+    {
+      "expect": {
+        "chat": "limited, 1 left"
+      }
+    },
+    {
+      "say": "Missing Recipes tells you which of its recipes you're missing, and remembers the stock it saw.",
+      "at": {
+        "text": "Stock: limited"
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "Stock: limited, 1 when you looked on"
+        }
+      }
+    },
+    {
+      "click": {
+        "text": "rage",
+        "within": "MissingRecipesFrame"
+      }
+    },
+    {
+      "key": "BACKSPACE"
+    },
+    {
+      "key": "BACKSPACE"
+    },
+    {
+      "key": "BACKSPACE"
+    },
+    {
+      "key": "BACKSPACE"
+    },
+    {
+      "type": "minor spirit"
+    },
+    {
+      "click": {
+        "text": "Elixir of Minor Spirit",
+        "within": "MissingRecipesFrame",
+        "nth": 2
+      },
+      "say": "A drop: with QuestieDB installed it lists the monsters and where they are."
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "Install QuestieDB to see which ones and where."
+        }
+      }
+    },
+    {
+      "click": {
+        "text": "Elixir of Minor Spirit",
+        "within": "MissingRecipesFrame",
+        "nth": 2
+      },
+      "button": "RightButton",
+      "say": "Right-click a recipe you don't care about to ignore it."
+    },
+    {
+      "expect": {
+        "chat": "ignored"
+      }
+    },
+    {
+      "expect": {
+        "lua": "MissingRecipesCharDB.ignored[1250793]",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "noErrors": true
+      }
+    }
+  ]
+}

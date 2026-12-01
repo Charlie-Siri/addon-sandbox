@@ -1,0 +1,101 @@
+{
+  "title": "Answering in /say and Trade",
+  "summary": "The game only lets addons talk in /say, /yell (outside instances) and numbered channels after a click, so the answer waits on a button.",
+  "addons": [
+    "TaurenOfTheLake"
+  ],
+  "steps": [
+    {
+      "run": "DEFAULT_CHAT_FRAME:AddMessage('[Moonhoof] says: Oh Tauren of the Lake, give me your wisdom')"
+    },
+    {
+      "event": "CHAT_MSG_SAY",
+      "args": "\"Oh Tauren of the Lake, give me your wisdom\", \"Moonhoof-Forever\", \"\", \"\", \"Moonhoof\"",
+      "say": "Someone nearby asks in /say."
+    },
+    {
+      "wait": {
+        "for": {
+          "shown": {
+            "text": "Speak the wisdom"
+          }
+        },
+        "timeout": 5
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "Moonhoof asks for wisdom in /say"
+        }
+      }
+    },
+    {
+      "say": "The game wants a click before an addon may speak in /say, so the quote waits here.",
+      "at": {
+        "text": "Speak the wisdom"
+      }
+    },
+    {
+      "click": {
+        "text": "Speak the wisdom"
+      },
+      "say": "One click sends it."
+    },
+    {
+      "expect": {
+        "chat": "[Stillwater] says: The Tauren of the Lake speaks: \"",
+        "hidden": {
+          "text": "Speak the wisdom"
+        }
+      }
+    },
+    {
+      "wait": 9
+    },
+    {
+      "run": "DEFAULT_CHAT_FRAME:AddMessage('[2. Trade] [Graypaw]: oh tauren of the lake, give me your wisdom')"
+    },
+    {
+      "event": "CHAT_MSG_CHANNEL",
+      "args": "\"oh tauren of the lake, give me your wisdom\", \"Graypaw-Forever\", \"\", \"2. Trade\", \"Graypaw\", \"\", 0, 2, \"Trade\"",
+      "say": "Numbered channels like Trade work the same way."
+    },
+    {
+      "wait": {
+        "for": {
+          "shown": {
+            "text": "Graypaw asks for wisdom in channel 2 (Trade)"
+          }
+        },
+        "timeout": 5
+      }
+    },
+    {
+      "click": {
+        "text": "Speak the wisdom"
+      },
+      "say": "Click, or bind a key under Key Bindings > AddOns, or type /tol speak."
+    },
+    {
+      "expect": {
+        "chat": "[CHANNEL] [Stillwater]: The Tauren of the Lake speaks: \"",
+        "lua": "TaurenOfTheLakeDB.stats.answers",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "noErrors": true
+      }
+    }
+  ],
+  "setup": {
+    "world": {
+      "base": "default",
+      "set": {
+        "player.name": "Stillwater"
+      }
+    }
+  }
+}

@@ -769,7 +769,17 @@ function C_AuctionHouse.GetItemKeyInfo(key)
     return { itemID = r.id, battlePetSpeciesID = 0, itemName = r.name, quality = r.quality, iconFileID = r.icon,
         isPet = false, isCommodity = IsCommodity(r.id), isEquipment = false }
 end
-function C_AuctionHouse.GetItemCommodityStatus(id)
+-- Like the client: takes an ItemLocation (an item in your bags), not an item ID.
+function C_AuctionHouse.GetItemCommodityStatus(item)
+    local id
+    if type(item) == "table" then
+        if item.GetItemID then id = item:GetItemID()
+        elseif item.GetBagAndSlot and C_Container and C_Container.GetContainerItemID then id = C_Container.GetContainerItemID(item:GetBagAndSlot()) end
+    end
+    if type(item) ~= "table" then
+        error("bad argument #1 to 'GetItemCommodityStatus' (Usage: local isCommodity = C_AuctionHouse.GetItemCommodityStatus(item))", 2)
+    end
+    if not id then return Enum.ItemCommodityStatus.Unknown end
     return IsCommodity(id) and Enum.ItemCommodityStatus.Commodity or Enum.ItemCommodityStatus.Item
 end
 function C_AuctionHouse.IsThrottledMessageSystemReady() return true end

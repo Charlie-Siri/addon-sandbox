@@ -1,0 +1,136 @@
+{
+  "title": "Ask the lake, get wisdom back",
+  "summary": "Anyone who says \"Oh Tauren of the Lake, Give me your wisdom\" in party chat or a whisper gets a quote back, in any capitalisation.",
+  "addons": [
+    "TaurenOfTheLake"
+  ],
+  "steps": [
+    {
+      "say": "Tauren of the Lake listens to chat for one exact phrase. Capital letters don't matter.",
+      "hold": 3
+    },
+    {
+      "run": "DEFAULT_CHAT_FRAME:AddMessage('|cffaaaaff[Party] [Moonhoof]: oH tAuReN oF tHe LaKe, GiVe Me YoUr WiSdOm|r')"
+    },
+    {
+      "event": "CHAT_MSG_PARTY",
+      "args": "\"oH tAuReN oF tHe LaKe, GiVe Me YoUr WiSdOm\", \"Moonhoof-Forever\", \"\", \"\", \"Moonhoof\"",
+      "say": "A party member asks, with odd capitals."
+    },
+    {
+      "wait": {
+        "for": {
+          "chat": "[PARTY] [Stillwater]: The Tauren of the Lake speaks: \""
+        },
+        "timeout": 5
+      },
+      "say": "About a second later, a quote goes back to party chat."
+    },
+    {
+      "expect": {
+        "lua": "TaurenOfTheLakeDB.stats.answers",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "lua": "TaurenOfTheLake.Reply.Format({'Test', 'Benjamin Franklin'}):match(' %- Tauren proverb$') or TaurenOfTheLake.Reply.Format({'Test', 'Benjamin Franklin'}):match(' %- Tauren of the Lake$')"
+      }
+    },
+    {
+      "wait": 9
+    },
+    {
+      "run": "DEFAULT_CHAT_FRAME:AddMessage('|cffaaaaff[Party] [Moonhoof]: Oh Tauren of the Lake, give me your gold|r')"
+    },
+    {
+      "event": "CHAT_MSG_PARTY",
+      "args": "\"Oh Tauren of the Lake, give me your gold\", \"Moonhoof-Forever\", \"\", \"\", \"Moonhoof\"",
+      "say": "Any other words get no answer."
+    },
+    {
+      "wait": 2
+    },
+    {
+      "expect": {
+        "lua": "TaurenOfTheLakeDB.stats.answers",
+        "equals": 1
+      }
+    },
+    {
+      "run": "DEFAULT_CHAT_FRAME:AddMessage('|cffff80ff[Graypaw] whispers: OH TAUREN OF THE LAKE, GIVE ME YOUR WISDOM|r')"
+    },
+    {
+      "event": "CHAT_MSG_WHISPER",
+      "args": "\"OH TAUREN OF THE LAKE, GIVE ME YOUR WISDOM\", \"Graypaw-Forever\", \"\", \"\", \"Graypaw\"",
+      "say": "A whisper gets a whisper back."
+    },
+    {
+      "wait": {
+        "for": {
+          "chat": "To [Graypaw-Forever]: The Tauren of the Lake speaks: \""
+        },
+        "timeout": 5
+      }
+    },
+    {
+      "expect": {
+        "lua": "TaurenOfTheLakeDB.stats.answers",
+        "equals": 2,
+        "noErrors": true
+      }
+    },
+    {
+      "wait": 9
+    },
+    {
+      "run": "DEFAULT_CHAT_FRAME:AddMessage('|cffff80ff[Ashmane] whispers: give me your wisdom|r')"
+    },
+    {
+      "event": "CHAT_MSG_WHISPER",
+      "args": "\"give me your wisdom\", \"Ashmane-Forever\", \"\", \"\", \"Ashmane\"",
+      "say": "In a whisper, the short form is enough: \"give me your wisdom\"."
+    },
+    {
+      "wait": {
+        "for": {
+          "chat": "To [Ashmane-Forever]: The Tauren of the Lake speaks: \""
+        },
+        "timeout": 5
+      }
+    },
+    {
+      "wait": 9
+    },
+    {
+      "run": "DEFAULT_CHAT_FRAME:AddMessage('|cffaaaaff[Party] [Moonhoof]: Give me your wisdom|r')"
+    },
+    {
+      "event": "CHAT_MSG_PARTY",
+      "args": "\"Give me your wisdom\", \"Moonhoof-Forever\", \"\", \"\", \"Moonhoof\"",
+      "say": "In party chat it could be meant for anyone, so the full phrase is needed."
+    },
+    {
+      "wait": 2
+    },
+    {
+      "expect": {
+        "lua": "TaurenOfTheLakeDB.stats.answers",
+        "equals": 3,
+        "noErrors": true
+      }
+    },
+    {
+      "say": "Over 1,700 short quotes, shuffled so none repeats until all have been used.",
+      "hold": 3
+    }
+  ],
+  "setup": {
+    "world": {
+      "base": "default",
+      "set": {
+        "player.name": "Stillwater"
+      }
+    }
+  }
+}

@@ -9,7 +9,6 @@
         "player.zone": "The Barrens",
         "player.subZone": "Razormane Grounds",
         "player.leader": true,
-        "player.inCombat": true,
         "party": [
           { "name": "Gorrak", "class": "WARRIOR", "health": 5200, "healthMax": 5200 },
           { "name": "Seylin", "class": "MAGE", "health": 3100, "healthMax": 3100 }

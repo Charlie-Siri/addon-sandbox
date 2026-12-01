@@ -1,0 +1,22 @@
+{
+  "title": "Only one answer per question",
+  "summary": "When several people in the group run Tauren of the Lake, they roll quietly and only the winner answers.",
+  "addons": ["TaurenOfTheLake"],
+  "setup": { "world": { "base": "default", "set": { "player.name": "Stillwater" } } },
+  "steps": [
+    { "say": "Your friend Graypaw runs Tauren of the Lake too. Moonhoof asks in party chat, and both addons hear it.", "hold": 4 },
+    { "run": "DEFAULT_CHAT_FRAME:AddMessage('|cffaaaaff[Party] [Moonhoof]: Oh Tauren of the Lake, give me your wisdom|r')" },
+    { "event": "CHAT_MSG_PARTY", "args": "\"Oh Tauren of the Lake, give me your wisdom\", \"Moonhoof-Forever\", \"\", \"\", \"Moonhoof\"" },
+    { "event": "CHAT_MSG_ADDON", "args": "\"TotL\", \"C:party:moonhoof:2000000\", \"PARTY\", \"Graypaw-Forever\"" },
+    { "say": "Each addon sends a hidden roll to the party. Graypaw's is higher.", "hold": 3 },
+    { "expect": { "lua": "TaurenOfTheLakeDB.stats.answers", "equals": 0 } },
+    { "expect": { "lua": "TaurenOfTheLakeDB.stats.asked", "equals": 1 } },
+    { "say": "So you stay quiet and Graypaw answers: one quote, not two.", "hold": 3 },
+    { "wait": 9 },
+    { "say": "Next time your roll wins, and you answer.", "hold": 3 },
+    { "event": "CHAT_MSG_PARTY", "args": "\"Oh Tauren of the Lake, give me your wisdom\", \"Moonhoof-Forever\", \"\", \"\", \"Moonhoof\"" },
+    { "event": "CHAT_MSG_ADDON", "args": "\"TotL\", \"C:party:moonhoof:0\", \"PARTY\", \"Graypaw-Forever\"" },
+    { "wait": { "for": { "chat": "[PARTY] [Stillwater]: The Tauren of the Lake speaks: \"" }, "timeout": 5 } },
+    { "expect": { "lua": "TaurenOfTheLakeDB.stats.answers", "equals": 1, "noErrors": true } }
+  ]
+}

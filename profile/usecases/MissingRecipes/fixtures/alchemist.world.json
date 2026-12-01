@@ -1,0 +1,2744 @@
+{
+ "client": {
+  "version": "1.60.1",
+  "build": "70888",
+  "interface": 16001,
+  "locale": "enUS",
+  "itemLoadDelay": 0.05
+ },
+ "player": {
+  "name": "Sandbox",
+  "realm": "Forever",
+  "class": "DRUID",
+  "race": "Tauren",
+  "faction": "Horde",
+  "level": 20,
+  "money": 54321,
+  "zone": "Orgrimmar",
+  "subZone": "The Drag",
+  "inCombat": false
+ },
+ "target": null,
+ "items": {
+  "2454": {
+   "name": "Elixir of Lion's Strength",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "2455": {
+   "name": "Minor Mana Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "2456": {
+   "name": "Minor Rejuvenation Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "2457": {
+   "name": "Elixir of Minor Agility",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "2458": {
+   "name": "Elixir of Minor Fortitude",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "2459": {
+   "name": "Swiftness Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "2460": {
+   "name": "Item 2460",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "2553": {
+   "name": "Recipe: Elixir of Minor Agility",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "2555": {
+   "name": "Recipe: Swiftness Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "3382": {
+   "name": "Weak Troll's Blood Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "3383": {
+   "name": "Elixir of Wisdom",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "3384": {
+   "name": "Minor Magic Resistance Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "3385": {
+   "name": "Lesser Mana Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "3386": {
+   "name": "Elixir of Poison Resistance",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "3387": {
+   "name": "Limited Invulnerability Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "3388": {
+   "name": "Strong Troll's Blood Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "3389": {
+   "name": "Elixir of Defense",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "3390": {
+   "name": "Elixir of Lesser Agility",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "3391": {
+   "name": "Elixir of Ogre's Strength",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "3393": {
+   "name": "Recipe: Minor Magic Resistance Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "3394": {
+   "name": "Recipe: Elixir of Poison Resistance",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "3395": {
+   "name": "Recipe: Limited Invulnerability Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "3396": {
+   "name": "Recipe: Elixir of Lesser Agility",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "3577": {
+   "name": "Gold Bar",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "3823": {
+   "name": "Lesser Invisibility Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "3824": {
+   "name": "Shadow Oil",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "3825": {
+   "name": "Elixir of Lesser Fortitude",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "3826": {
+   "name": "Mighty Troll's Blood Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "3827": {
+   "name": "Mana Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "3828": {
+   "name": "Elixir of Detect Lesser Invisibility",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "3829": {
+   "name": "Frost Oil",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "3830": {
+   "name": "Recipe: Elixir of Lesser Fortitude",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "3831": {
+   "name": "Recipe: Mighty Troll's Blood Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "3832": {
+   "name": "Recipe: Elixir of Detect Lesser Invisibility",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "4596": {
+   "name": "Discolored Healing Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "4597": {
+   "name": "Recipe: Discolored Healing Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "4623": {
+   "name": "Lesser Stoneshield Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "4624": {
+   "name": "Recipe: Lesser Stoneshield Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "5631": {
+   "name": "Rage Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "5633": {
+   "name": "Great Rage Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "5634": {
+   "name": "Free Action Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "5640": {
+   "name": "Recipe: Rage Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "5642": {
+   "name": "Recipe: Free Action Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "5643": {
+   "name": "Recipe: Great Rage Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "5996": {
+   "name": "Elixir of Water Breathing",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "5997": {
+   "name": "Elixir of Minor Defense",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "6037": {
+   "name": "Truesilver Bar",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "6048": {
+   "name": "Shadow Protection Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "6049": {
+   "name": "Fire Protection Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "6050": {
+   "name": "Frost Protection Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "6051": {
+   "name": "Holy Protection Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "6052": {
+   "name": "Nature Protection Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "6053": {
+   "name": "Recipe: Holy Protection Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "6054": {
+   "name": "Recipe: Shadow Protection Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "6055": {
+   "name": "Recipe: Fire Protection Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "6056": {
+   "name": "Recipe: Frost Protection Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "6057": {
+   "name": "Recipe: Nature Protection Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "6068": {
+   "name": "Recipe: Shadow Oil",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "6149": {
+   "name": "Greater Mana Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "6211": {
+   "name": "Recipe: Elixir of Ogre's Strength",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "6370": {
+   "name": "Blackmouth Oil",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "6371": {
+   "name": "Fire Oil",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "6372": {
+   "name": "Swim Speed Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "6373": {
+   "name": "Elixir of Firepower",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "6662": {
+   "name": "Elixir of Giant Growth",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "6663": {
+   "name": "Recipe: Elixir of Giant Growth",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "7068": {
+   "name": "Elemental Fire",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "7076": {
+   "name": "Essence of Earth",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "7078": {
+   "name": "Essence of Fire",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "7080": {
+   "name": "Essence of Water",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "7082": {
+   "name": "Essence of Air",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "8949": {
+   "name": "Elixir of Agility",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "8951": {
+   "name": "Elixir of Greater Defense",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "8956": {
+   "name": "Oil of Immolation",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "9030": {
+   "name": "Restorative Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "9036": {
+   "name": "Magic Resistance Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "9061": {
+   "name": "Goblin Rocket Fuel",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "9088": {
+   "name": "Gift of Arthas",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "9144": {
+   "name": "Wildvine Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "9149": {
+   "name": "Philosopher's Stone",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "9154": {
+   "name": "Elixir of Detect Undead",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "9155": {
+   "name": "Arcane Elixir",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "9172": {
+   "name": "Invisibility Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "9179": {
+   "name": "Elixir of Greater Intellect",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "9187": {
+   "name": "Elixir of Greater Agility",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "9197": {
+   "name": "Elixir of Dream Vision",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "9206": {
+   "name": "Elixir of Giants",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "9210": {
+   "name": "Ghost Dye",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "9224": {
+   "name": "Elixir of Demonslaying",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "9233": {
+   "name": "Elixir of Detect Demon",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "9264": {
+   "name": "Elixir of Shadow Power",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "9293": {
+   "name": "Recipe: Magic Resistance Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "9294": {
+   "name": "Recipe: Wildvine Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "9295": {
+   "name": "Recipe: Invisibility Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "9296": {
+   "name": "Recipe: Gift of Arthas",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "9297": {
+   "name": "Recipe: Elixir of Dream Vision",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "9298": {
+   "name": "Recipe: Elixir of Giants",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "9300": {
+   "name": "Recipe: Elixir of Demonslaying",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "9301": {
+   "name": "Recipe: Elixir of Shadow Power",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "9302": {
+   "name": "Recipe: Ghost Dye",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "9303": {
+   "name": "Recipe: Philosopher's Stone",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "9304": {
+   "name": "Recipe: Transmute Iron to Gold",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "9305": {
+   "name": "Recipe: Transmute Mithril to Truesilver",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "10592": {
+   "name": "Catseye Elixir",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "10644": {
+   "name": "Recipe: Goblin Rocket Fuel",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "12190": {
+   "name": "Dreamless Sleep Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "12360": {
+   "name": "Arcanite Bar",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "12803": {
+   "name": "Living Essence",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "12808": {
+   "name": "Essence of Undeath",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "12958": {
+   "name": "Recipe: Transmute Arcanite",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13423": {
+   "name": "Stonescale Oil",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13442": {
+   "name": "Mighty Rage Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13443": {
+   "name": "Superior Mana Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13444": {
+   "name": "Major Mana Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13445": {
+   "name": "Elixir of Superior Defense",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13447": {
+   "name": "Elixir of the Sages",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13452": {
+   "name": "Elixir of the Mongoose",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13453": {
+   "name": "Elixir of Brute Force",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13454": {
+   "name": "Greater Arcane Elixir",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13455": {
+   "name": "Greater Stoneshield Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13456": {
+   "name": "Greater Frost Protection Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13457": {
+   "name": "Greater Fire Protection Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13458": {
+   "name": "Greater Nature Protection Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13459": {
+   "name": "Greater Shadow Protection Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13461": {
+   "name": "Greater Arcane Protection Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13462": {
+   "name": "Purification Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13476": {
+   "name": "Recipe: Mighty Rage Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13477": {
+   "name": "Recipe: Superior Mana Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13478": {
+   "name": "Recipe: Elixir of Superior Defense",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13479": {
+   "name": "Recipe: Elixir of the Sages",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13481": {
+   "name": "Recipe: Elixir of Brute Force",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13482": {
+   "name": "Recipe: Transmute Air to Fire",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13483": {
+   "name": "Recipe: Transmute Fire to Earth",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13484": {
+   "name": "Recipe: Transmute Earth to Water",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13485": {
+   "name": "Recipe: Transmute Water to Air",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13486": {
+   "name": "Recipe: Transmute Undeath to Water",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13487": {
+   "name": "Recipe: Transmute Water to Undeath",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13488": {
+   "name": "Recipe: Transmute Life to Earth",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13489": {
+   "name": "Recipe: Transmute Earth to Life",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13490": {
+   "name": "Recipe: Greater Stoneshield Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13491": {
+   "name": "Recipe: Elixir of the Mongoose",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13492": {
+   "name": "Recipe: Purification Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13493": {
+   "name": "Recipe: Greater Arcane Elixir",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13494": {
+   "name": "Recipe: Greater Fire Protection Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13495": {
+   "name": "Recipe: Greater Frost Protection Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13496": {
+   "name": "Recipe: Greater Nature Protection Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13497": {
+   "name": "Recipe: Greater Arcane Protection Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13499": {
+   "name": "Recipe: Greater Shadow Protection Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13501": {
+   "name": "Recipe: Major Mana Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13503": {
+   "name": "Alchemists' Stone",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13506": {
+   "name": "Flask of Petrification",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13510": {
+   "name": "Flask of the Titans",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13511": {
+   "name": "Flask of Distilled Wisdom",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13512": {
+   "name": "Flask of Supreme Power",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13513": {
+   "name": "Flask of Chromatic Resistance",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "13517": {
+   "name": "Recipe: Alchemists' Stone",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13518": {
+   "name": "Recipe: Flask of Petrification",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13519": {
+   "name": "Recipe: Flask of the Titans",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13520": {
+   "name": "Recipe: Flask of Distilled Wisdom",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13521": {
+   "name": "Recipe: Flask of Supreme Power",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "13522": {
+   "name": "Recipe: Flask of Chromatic Resistance",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "14634": {
+   "name": "Recipe: Frost Oil",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "17708": {
+   "name": "Elixir of Frost Power",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "17709": {
+   "name": "Recipe: Elixir of Frost Power",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "18253": {
+   "name": "Major Rejuvenation Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "18257": {
+   "name": "Recipe: Major Rejuvenation Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "18294": {
+   "name": "Elixir of Greater Water Breathing",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "19931": {
+   "name": "Gurubashi Mojo Madness",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "20002": {
+   "name": "Greater Dreamless Sleep Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "20004": {
+   "name": "Major Troll's Blood Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "20007": {
+   "name": "Mageblood Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "20008": {
+   "name": "Living Action Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "20011": {
+   "name": "Recipe: Mageblood Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "20012": {
+   "name": "Recipe: Greater Dreamless Sleep",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "20013": {
+   "name": "Recipe: Living Action Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "20014": {
+   "name": "Recipe: Major Troll's Blood Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "20761": {
+   "name": "Recipe: Transmute Elemental Fire",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "21546": {
+   "name": "Elixir of Greater Firepower",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "21547": {
+   "name": "Recipe: Elixir of Greater Firepower",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "236754": {
+   "name": "Recipe: Distilled Firewater",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "241650": {
+   "name": "Major Discolored Healing Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "241651": {
+   "name": "Recipe: Major Discolored Healing Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "246948": {
+   "name": "Distilled Firewater",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "247239": {
+   "name": "Lesser Discolored Healing Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "247240": {
+   "name": "Discolored Healing Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "247241": {
+   "name": "Greater Discolored Healing Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "247242": {
+   "name": "Superior Discolored Healing Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "247754": {
+   "name": "Minor Arcane Elixir",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "247755": {
+   "name": "Elixir of Minor Force",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "249409": {
+   "name": "Cerulean Dye",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "249410": {
+   "name": "Sulfuric Acid",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "249430": {
+   "name": "Magenta Dye",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "249431": {
+   "name": "Viridian Dye",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250326": {
+   "name": "Item 250326",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250327": {
+   "name": "Potion of Predatory Senses",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250328": {
+   "name": "Elixir of Cunning",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250329": {
+   "name": "Elixir of the Phalanx",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250330": {
+   "name": "Minor Cleric's Elixir",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250331": {
+   "name": "Lesser Cleric's Elixir",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250332": {
+   "name": "Cleric's Elixir",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250333": {
+   "name": "Greater Cleric's Elixir",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250334": {
+   "name": "Elixir of Fortitude",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250335": {
+   "name": "Elixir of Greater Fortitude",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250336": {
+   "name": "Elixir of Wicked Regeneration",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250337": {
+   "name": "Elixir of the Owl",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250338": {
+   "name": "Elixir of Sages",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250339": {
+   "name": "Minor Mageblood Elixir",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250340": {
+   "name": "Lesser Mageblood Elixir",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250341": {
+   "name": "Greater Mageblood Elixir",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250342": {
+   "name": "Lesser Arcane Elixir",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250343": {
+   "name": "Elixir of Nature Power",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250344": {
+   "name": "Elixir of Minor Spirit",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250345": {
+   "name": "Elixir of Lesser Spirit",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250346": {
+   "name": "Elixir of Spirit",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250347": {
+   "name": "Elixir of Greater Spirit",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250348": {
+   "name": "Elixir of the Whale",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250349": {
+   "name": "Elixir of Strength",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250350": {
+   "name": "Elixir of Ferocity",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250351": {
+   "name": "Elixir of the Grizzly",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250353": {
+   "name": "Elixir of Lesser Intellect",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250354": {
+   "name": "Elixir of Intellect",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250363": {
+   "name": "Recipe: Potion of Predatory Senses",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250364": {
+   "name": "Recipe: Elixir of Cunning",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250365": {
+   "name": "Recipe: Elixir of the Phalanx",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250366": {
+   "name": "Recipe: Minor Cleric's Elixir",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250367": {
+   "name": "Recipe: Lesser Cleric's Elixir",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250368": {
+   "name": "Recipe: Cleric's Elixir",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250369": {
+   "name": "Recipe: Greater Cleric's Elixir",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250370": {
+   "name": "Recipe: Elixir of Fortitude",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250371": {
+   "name": "Recipe: Elixir of Greater Fortitude",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250372": {
+   "name": "Recipe: Elixir of Wicked Regeneration",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250373": {
+   "name": "Recipe: Elixir of the Owl",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250374": {
+   "name": "Recipe: Elixir of Sages",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250375": {
+   "name": "Recipe: Minor Mageblood Elixir",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250376": {
+   "name": "Recipe: Lesser Mageblood Elixir",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250377": {
+   "name": "Recipe: Greater Mageblood Elixir",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250378": {
+   "name": "Recipe: Lesser Arcane Elixir",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250379": {
+   "name": "Recipe: Elixir of Nature Power",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250380": {
+   "name": "Recipe: Elixir of Minor Spirit",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250381": {
+   "name": "Recipe: Elixir of Lesser Spirit",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250382": {
+   "name": "Recipe: Elixir of Spirit",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250383": {
+   "name": "Recipe: Elixir of Greater Spirit",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250384": {
+   "name": "Recipe: Elixir of the Whale",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250385": {
+   "name": "Recipe: Elixir of Strength",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250386": {
+   "name": "Recipe: Elixir of Ferocity",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250387": {
+   "name": "Recipe: Elixir of the Grizzly",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250388": {
+   "name": "Recipe: Elixir of Lesser Intellect",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250389": {
+   "name": "Recipe: Elixir of Intellect",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250932": {
+   "name": "Minor Spellblasting Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250933": {
+   "name": "Lesser Spellblasting Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250934": {
+   "name": "Spellblasting Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250935": {
+   "name": "Greater Spellblasting Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250936": {
+   "name": "Superior Spellblasting Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250937": {
+   "name": "Major Spellblasting Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250938": {
+   "name": "Minor Frenzy Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250939": {
+   "name": "Lesser Frenzy Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250940": {
+   "name": "Frenzy Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250941": {
+   "name": "Greater Frenzy Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250942": {
+   "name": "Superior Frenzy Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250943": {
+   "name": "Major Frenzy Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250944": {
+   "name": "Minor Mender's Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250945": {
+   "name": "Lesser Mender's Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250946": {
+   "name": "Mender's Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250947": {
+   "name": "Greater Mender's Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250948": {
+   "name": "Superior Mender's Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250949": {
+   "name": "Major Mender's Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250950": {
+   "name": "Potion of Venomous Blood",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250951": {
+   "name": "Caustic Smog Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250952": {
+   "name": "Disorienting Smog Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250953": {
+   "name": "Dragonfire Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250954": {
+   "name": "Potion of Elemental Purging",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250955": {
+   "name": "Potion of Beast Slaying",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "250976": {
+   "name": "Recipe: Minor Spellblasting Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250977": {
+   "name": "Recipe: Lesser Spellblasting Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250978": {
+   "name": "Recipe: Spellblasting Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250979": {
+   "name": "Recipe: Greater Spellblasting Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250980": {
+   "name": "Recipe: Superior Spellblasting Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250981": {
+   "name": "Recipe: Major Spellblasting Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250982": {
+   "name": "Recipe: Minor Frenzy Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250983": {
+   "name": "Recipe: Lesser Frenzy Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250984": {
+   "name": "Recipe: Frenzy Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250985": {
+   "name": "Recipe: Greater Frenzy Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250986": {
+   "name": "Recipe: Superior Frenzy Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250987": {
+   "name": "Recipe: Major Frenzy Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250988": {
+   "name": "Recipe: Minor Mender's Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250989": {
+   "name": "Recipe: Lesser Mender's Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250990": {
+   "name": "Recipe: Mender's Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250992": {
+   "name": "Recipe: Superior Mender's Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250993": {
+   "name": "Recipe: Major Mender's Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250994": {
+   "name": "Recipe: Potion of Venomous Blood",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250995": {
+   "name": "Recipe: Caustic Smog Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250996": {
+   "name": "Recipe: Disorienting Smog Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250997": {
+   "name": "Recipe: Dragonfire Potion",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250998": {
+   "name": "Recipe: Potion of Elemental Purging",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "250999": {
+   "name": "Recipe: Potion of Beast Slaying",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "251290": {
+   "name": "Legionite Bar",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "273085": {
+   "name": "Blueprint: Fermenter",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "273112": {
+   "name": "Blueprint: Alchemy Laboratory",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "274273": {
+   "name": "Flask of Natural Accuracy",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "274274": {
+   "name": "Flask of Natural Aggression",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "274275": {
+   "name": "Flask of Natural Precision",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "274276": {
+   "name": "Flask of Natural Swiftness",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "274277": {
+   "name": "Recipe: Flask of Natural Accuracy",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "274278": {
+   "name": "Recipe: Flask of Natural Aggression",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "274279": {
+   "name": "Recipe: Flask of Natural Precision",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "274280": {
+   "name": "Recipe: Flask of Natural Swiftness",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  },
+  "279956": {
+   "name": "Mana Well",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "279970": {
+   "name": "Fermenter",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "279990": {
+   "name": "Alchemy Laboratory",
+   "quality": 1,
+   "stack": 1,
+   "classID": 0
+  },
+  "284871": {
+   "name": "Recipe: Transmute Legionite",
+   "quality": 1,
+   "stack": 1,
+   "classID": 9
+  }
+ },
+ "bags": {
+  "0": {
+   "size": 16,
+   "slots": {
+    "1": {
+     "id": 6948,
+     "count": 1
+    },
+    "2": {
+     "id": 2589,
+     "count": 37
+    },
+    "3": {
+     "id": 2672,
+     "count": 8
+    }
+   }
+  },
+  "1": {
+   "size": 12,
+   "slots": {}
+  }
+ },
+ "merchants": [
+  {
+   "name": "Hagrus",
+   "npcID": 3335,
+   "zone": "Orgrimmar",
+   "items": [
+    {
+     "id": 5640,
+     "stack": 1,
+     "price": 1800,
+     "available": 1
+    }
+   ]
+  }
+ ],
+ "auctions": {
+  "2589": [
+   [
+    22,
+    40
+   ],
+   [
+    25,
+    200
+   ],
+   [
+    30,
+    120
+   ]
+  ],
+  "2592": [
+   [
+    60,
+    80
+   ],
+   [
+    64,
+    200
+   ]
+  ],
+  "2770": [
+   [
+    45,
+    20
+   ],
+   [
+    50,
+    100
+   ]
+  ],
+  "2840": [
+   [
+    70,
+    60
+   ]
+  ],
+  "4306": [
+   [
+    180,
+    40
+   ],
+   [
+    200,
+    200
+   ]
+  ]
+ },
+ "mail": [],
+ "loot": [
+  {
+   "name": "Wolf",
+   "money": 1234,
+   "items": [
+    {
+     "id": 2672,
+     "count": 2
+    },
+    {
+     "id": 2589,
+     "count": 3
+    }
+   ]
+  },
+  {
+   "name": "Treasure chest",
+   "money": 54321,
+   "items": [
+    {
+     "id": 4306,
+     "count": 12
+    },
+    {
+     "id": 2770,
+     "count": 6
+    }
+   ]
+  }
+ ],
+ "spells": {
+  "2329": {
+   "name": "Elixir of Lion's Strength",
+   "known": true
+  },
+  "2331": {
+   "name": "Minor Mana Potion",
+   "known": true
+  },
+  "2332": {
+   "name": "Minor Rejuvenation Potion",
+   "known": true
+  },
+  "2333": {
+   "name": "Elixir of Lesser Agility",
+   "known": false
+  },
+  "2334": {
+   "name": "Elixir of Minor Fortitude",
+   "known": false
+  },
+  "2335": {
+   "name": "Swiftness Potion",
+   "known": false
+  },
+  "2365": {
+   "name": "Spell 2365",
+   "known": false
+  },
+  "3101": {
+   "name": "Alchemy",
+   "known": false
+  },
+  "3170": {
+   "name": "Weak Troll's Blood Potion",
+   "known": true
+  },
+  "3171": {
+   "name": "Elixir of Wisdom",
+   "known": false
+  },
+  "3172": {
+   "name": "Minor Magic Resistance Potion",
+   "known": false
+  },
+  "3173": {
+   "name": "Lesser Mana Potion",
+   "known": false
+  },
+  "3174": {
+   "name": "Elixir of Poison Resistance",
+   "known": false
+  },
+  "3175": {
+   "name": "Limited Invulnerability Potion",
+   "known": false
+  },
+  "3176": {
+   "name": "Strong Troll's Blood Potion",
+   "known": false
+  },
+  "3177": {
+   "name": "Elixir of Defense",
+   "known": false
+  },
+  "3188": {
+   "name": "Elixir of Ogre's Strength",
+   "known": false
+  },
+  "3230": {
+   "name": "Elixir of Minor Agility",
+   "known": false
+  },
+  "3448": {
+   "name": "Lesser Invisibility Potion",
+   "known": false
+  },
+  "3449": {
+   "name": "Shadow Oil",
+   "known": false
+  },
+  "3450": {
+   "name": "Elixir of Lesser Fortitude",
+   "known": false
+  },
+  "3451": {
+   "name": "Mighty Troll's Blood Potion",
+   "known": false
+  },
+  "3452": {
+   "name": "Mana Potion",
+   "known": false
+  },
+  "3453": {
+   "name": "Elixir of Detect Lesser Invisibility",
+   "known": false
+  },
+  "3454": {
+   "name": "Frost Oil",
+   "known": false
+  },
+  "3464": {
+   "name": "Alchemy",
+   "known": false
+  },
+  "4508": {
+   "name": "Discolored Healing Potion",
+   "known": false
+  },
+  "4942": {
+   "name": "Lesser Stoneshield Potion",
+   "known": false
+  },
+  "6617": {
+   "name": "Rage Potion",
+   "known": false
+  },
+  "6618": {
+   "name": "Great Rage Potion",
+   "known": false
+  },
+  "6624": {
+   "name": "Free Action Potion",
+   "known": false
+  },
+  "7179": {
+   "name": "Elixir of Water Breathing",
+   "known": false
+  },
+  "7183": {
+   "name": "Elixir of Minor Defense",
+   "known": false
+  },
+  "7255": {
+   "name": "Holy Protection Potion",
+   "known": false
+  },
+  "7256": {
+   "name": "Shadow Protection Potion",
+   "known": false
+  },
+  "7257": {
+   "name": "Fire Protection Potion",
+   "known": false
+  },
+  "7258": {
+   "name": "Frost Protection Potion",
+   "known": false
+  },
+  "7259": {
+   "name": "Nature Protection Potion",
+   "known": false
+  },
+  "7836": {
+   "name": "Blackmouth Oil",
+   "known": false
+  },
+  "7837": {
+   "name": "Fire Oil",
+   "known": false
+  },
+  "7841": {
+   "name": "Swim Speed Potion",
+   "known": false
+  },
+  "7845": {
+   "name": "Elixir of Firepower",
+   "known": false
+  },
+  "8240": {
+   "name": "Elixir of Giant Growth",
+   "known": false
+  },
+  "11448": {
+   "name": "Greater Mana Potion",
+   "known": false
+  },
+  "11449": {
+   "name": "Elixir of Agility",
+   "known": false
+  },
+  "11450": {
+   "name": "Elixir of Greater Defense",
+   "known": false
+  },
+  "11451": {
+   "name": "Oil of Immolation",
+   "known": false
+  },
+  "11452": {
+   "name": "Restorative Potion",
+   "known": false
+  },
+  "11453": {
+   "name": "Magic Resistance Potion",
+   "known": false
+  },
+  "11456": {
+   "name": "Goblin Rocket Fuel",
+   "known": false
+  },
+  "11458": {
+   "name": "Wildvine Potion",
+   "known": false
+  },
+  "11459": {
+   "name": "Philosopher's Stone",
+   "known": false
+  },
+  "11460": {
+   "name": "Elixir of Detect Undead",
+   "known": false
+  },
+  "11461": {
+   "name": "Arcane Elixir",
+   "known": false
+  },
+  "11464": {
+   "name": "Invisibility Potion",
+   "known": false
+  },
+  "11465": {
+   "name": "Elixir of Greater Intellect",
+   "known": false
+  },
+  "11466": {
+   "name": "Gift of Arthas",
+   "known": false
+  },
+  "11467": {
+   "name": "Elixir of Greater Agility",
+   "known": false
+  },
+  "11468": {
+   "name": "Elixir of Dream Vision",
+   "known": false
+  },
+  "11472": {
+   "name": "Elixir of Giants",
+   "known": false
+  },
+  "11473": {
+   "name": "Ghost Dye",
+   "known": false
+  },
+  "11476": {
+   "name": "Elixir of Shadow Power",
+   "known": false
+  },
+  "11477": {
+   "name": "Elixir of Demonslaying",
+   "known": false
+  },
+  "11478": {
+   "name": "Elixir of Detect Demon",
+   "known": false
+  },
+  "11479": {
+   "name": "Gold Bar",
+   "known": false
+  },
+  "11480": {
+   "name": "Truesilver Bar",
+   "known": false
+  },
+  "11611": {
+   "name": "Alchemy",
+   "known": false
+  },
+  "12609": {
+   "name": "Catseye Elixir",
+   "known": false
+  },
+  "15833": {
+   "name": "Dreamless Sleep Potion",
+   "known": false
+  },
+  "17187": {
+   "name": "Arcanite Bar",
+   "known": false
+  },
+  "17551": {
+   "name": "Stonescale Oil",
+   "known": false
+  },
+  "17552": {
+   "name": "Mighty Rage Potion",
+   "known": false
+  },
+  "17553": {
+   "name": "Superior Mana Potion",
+   "known": false
+  },
+  "17554": {
+   "name": "Elixir of Superior Defense",
+   "known": false
+  },
+  "17555": {
+   "name": "Elixir of the Sages",
+   "known": false
+  },
+  "17557": {
+   "name": "Elixir of Brute Force",
+   "known": false
+  },
+  "17559": {
+   "name": "Essence of Fire",
+   "known": false
+  },
+  "17560": {
+   "name": "Essence of Earth",
+   "known": false
+  },
+  "17561": {
+   "name": "Essence of Water",
+   "known": false
+  },
+  "17562": {
+   "name": "Essence of Air",
+   "known": false
+  },
+  "17563": {
+   "name": "Essence of Water",
+   "known": false
+  },
+  "17564": {
+   "name": "Essence of Undeath",
+   "known": false
+  },
+  "17565": {
+   "name": "Essence of Earth",
+   "known": false
+  },
+  "17566": {
+   "name": "Living Essence",
+   "known": false
+  },
+  "17570": {
+   "name": "Greater Stoneshield Potion",
+   "known": false
+  },
+  "17571": {
+   "name": "Elixir of the Mongoose",
+   "known": false
+  },
+  "17572": {
+   "name": "Purification Potion",
+   "known": false
+  },
+  "17573": {
+   "name": "Greater Arcane Elixir",
+   "known": false
+  },
+  "17574": {
+   "name": "Greater Fire Protection Potion",
+   "known": false
+  },
+  "17575": {
+   "name": "Greater Frost Protection Potion",
+   "known": false
+  },
+  "17576": {
+   "name": "Greater Nature Protection Potion",
+   "known": false
+  },
+  "17577": {
+   "name": "Greater Arcane Protection Potion",
+   "known": false
+  },
+  "17578": {
+   "name": "Greater Shadow Protection Potion",
+   "known": false
+  },
+  "17580": {
+   "name": "Major Mana Potion",
+   "known": false
+  },
+  "17632": {
+   "name": "Alchemists' Stone",
+   "known": false
+  },
+  "17634": {
+   "name": "Flask of Petrification",
+   "known": false
+  },
+  "17635": {
+   "name": "Flask of the Titans",
+   "known": false
+  },
+  "17636": {
+   "name": "Flask of Distilled Wisdom",
+   "known": false
+  },
+  "17637": {
+   "name": "Flask of Supreme Power",
+   "known": false
+  },
+  "17638": {
+   "name": "Flask of Chromatic Resistance",
+   "known": false
+  },
+  "21923": {
+   "name": "Elixir of Frost Power",
+   "known": false
+  },
+  "22732": {
+   "name": "Major Rejuvenation Potion",
+   "known": false
+  },
+  "22808": {
+   "name": "Elixir of Greater Water Breathing",
+   "known": false
+  },
+  "24266": {
+   "name": "Gurubashi Mojo Madness",
+   "known": false
+  },
+  "24365": {
+   "name": "Mageblood Potion",
+   "known": false
+  },
+  "24366": {
+   "name": "Greater Dreamless Sleep Potion",
+   "known": false
+  },
+  "24367": {
+   "name": "Living Action Potion",
+   "known": false
+  },
+  "24368": {
+   "name": "Major Troll's Blood Potion",
+   "known": false
+  },
+  "25146": {
+   "name": "Elemental Fire",
+   "known": false
+  },
+  "26277": {
+   "name": "Elixir of Greater Firepower",
+   "known": false
+  },
+  "1230564": {
+   "name": "Mana Well",
+   "known": false
+  },
+  "1231583": {
+   "name": "Major Discolored Healing Potion",
+   "known": false
+  },
+  "1244421": {
+   "name": "Distilled Firewater",
+   "known": false
+  },
+  "1244645": {
+   "name": "Lesser Discolored Healing Potion",
+   "known": false
+  },
+  "1244646": {
+   "name": "Discolored Healing Potion",
+   "known": false
+  },
+  "1244647": {
+   "name": "Greater Discolored Healing Potion",
+   "known": false
+  },
+  "1244648": {
+   "name": "Superior Discolored Healing Potion",
+   "known": false
+  },
+  "1245246": {
+   "name": "Minor Arcane Elixir",
+   "known": false
+  },
+  "1245250": {
+   "name": "Elixir of Minor Force",
+   "known": false
+  },
+  "1249630": {
+   "name": "Cerulean Dye",
+   "known": true
+  },
+  "1249631": {
+   "name": "Magenta Dye",
+   "known": false
+  },
+  "1249632": {
+   "name": "Viridian Dye",
+   "known": false
+  },
+  "1249633": {
+   "name": "Sulfuric Acid",
+   "known": true
+  },
+  "1250775": {
+   "name": "Spell 1250775",
+   "known": false
+  },
+  "1250776": {
+   "name": "Potion of Predatory Senses",
+   "known": false
+  },
+  "1250777": {
+   "name": "Elixir of Cunning",
+   "known": false
+  },
+  "1250778": {
+   "name": "Elixir of the Phalanx",
+   "known": false
+  },
+  "1250779": {
+   "name": "Minor Cleric's Elixir",
+   "known": false
+  },
+  "1250780": {
+   "name": "Lesser Cleric's Elixir",
+   "known": false
+  },
+  "1250781": {
+   "name": "Cleric's Elixir",
+   "known": false
+  },
+  "1250782": {
+   "name": "Greater Cleric's Elixir",
+   "known": false
+  },
+  "1250783": {
+   "name": "Elixir of Fortitude",
+   "known": false
+  },
+  "1250784": {
+   "name": "Elixir of Greater Fortitude",
+   "known": false
+  },
+  "1250785": {
+   "name": "Elixir of Wicked Regeneration",
+   "known": false
+  },
+  "1250786": {
+   "name": "Elixir of the Owl",
+   "known": false
+  },
+  "1250787": {
+   "name": "Elixir of Sages",
+   "known": false
+  },
+  "1250788": {
+   "name": "Minor Mageblood Elixir",
+   "known": false
+  },
+  "1250789": {
+   "name": "Lesser Mageblood Elixir",
+   "known": false
+  },
+  "1250790": {
+   "name": "Greater Mageblood Elixir",
+   "known": false
+  },
+  "1250791": {
+   "name": "Lesser Arcane Elixir",
+   "known": false
+  },
+  "1250792": {
+   "name": "Elixir of Nature Power",
+   "known": false
+  },
+  "1250793": {
+   "name": "Elixir of Minor Spirit",
+   "known": false
+  },
+  "1250794": {
+   "name": "Elixir of Lesser Spirit",
+   "known": false
+  },
+  "1250795": {
+   "name": "Elixir of Spirit",
+   "known": false
+  },
+  "1250796": {
+   "name": "Elixir of Greater Spirit",
+   "known": false
+  },
+  "1250797": {
+   "name": "Elixir of the Whale",
+   "known": false
+  },
+  "1250798": {
+   "name": "Elixir of Strength",
+   "known": false
+  },
+  "1250799": {
+   "name": "Elixir of Ferocity",
+   "known": false
+  },
+  "1250800": {
+   "name": "Elixir of the Grizzly",
+   "known": false
+  },
+  "1250801": {
+   "name": "Elixir of Lesser Intellect",
+   "known": false
+  },
+  "1250802": {
+   "name": "Elixir of Intellect",
+   "known": false
+  },
+  "1251729": {
+   "name": "Minor Spellblasting Potion",
+   "known": false
+  },
+  "1251730": {
+   "name": "Lesser Spellblasting Potion",
+   "known": false
+  },
+  "1251731": {
+   "name": "Spellblasting Potion",
+   "known": false
+  },
+  "1251732": {
+   "name": "Greater Spellblasting Potion",
+   "known": false
+  },
+  "1251733": {
+   "name": "Superior Spellblasting Potion",
+   "known": false
+  },
+  "1251734": {
+   "name": "Major Spellblasting Potion",
+   "known": false
+  },
+  "1251735": {
+   "name": "Minor Frenzy Potion",
+   "known": false
+  },
+  "1251736": {
+   "name": "Lesser Frenzy Potion",
+   "known": false
+  },
+  "1251737": {
+   "name": "Frenzy Potion",
+   "known": false
+  },
+  "1251738": {
+   "name": "Greater Frenzy Potion",
+   "known": false
+  },
+  "1251739": {
+   "name": "Superior Frenzy Potion",
+   "known": false
+  },
+  "1251740": {
+   "name": "Major Frenzy Potion",
+   "known": false
+  },
+  "1251741": {
+   "name": "Minor Mender's Potion",
+   "known": false
+  },
+  "1251742": {
+   "name": "Lesser Mender's Potion",
+   "known": false
+  },
+  "1251743": {
+   "name": "Mender's Potion",
+   "known": false
+  },
+  "1251744": {
+   "name": "Greater Mender's Potion",
+   "known": false
+  },
+  "1251745": {
+   "name": "Superior Mender's Potion",
+   "known": false
+  },
+  "1251747": {
+   "name": "Major Mender's Potion",
+   "known": false
+  },
+  "1251748": {
+   "name": "Potion of Venomous Blood",
+   "known": false
+  },
+  "1251749": {
+   "name": "Caustic Smog Potion",
+   "known": false
+  },
+  "1251750": {
+   "name": "Disorienting Smog Potion",
+   "known": false
+  },
+  "1251751": {
+   "name": "Dragonfire Potion",
+   "known": false
+  },
+  "1251752": {
+   "name": "Potion of Elemental Purging",
+   "known": false
+  },
+  "1251753": {
+   "name": "Potion of Beast Slaying",
+   "known": false
+  },
+  "1263005": {
+   "name": "Fermenter",
+   "known": false
+  },
+  "1263078": {
+   "name": "Alchemy Laboratory",
+   "known": false
+  },
+  "1293559": {
+   "name": "Flask of Natural Accuracy",
+   "known": false
+  },
+  "1293560": {
+   "name": "Flask of Natural Aggression",
+   "known": false
+  },
+  "1293561": {
+   "name": "Flask of Natural Precision",
+   "known": false
+  },
+  "1293562": {
+   "name": "Flask of Natural Swiftness",
+   "known": false
+  },
+  "1317279": {
+   "name": "Legionite Bar",
+   "known": false
+  }
+ },
+ "auras": [],
+ "professions": {
+  "Alchemy": {
+   "skillLevel": 60,
+   "skillLineID": 171,
+   "maxSkillLevel": 75,
+   "recipes": {}
+  }
+ }
+}
