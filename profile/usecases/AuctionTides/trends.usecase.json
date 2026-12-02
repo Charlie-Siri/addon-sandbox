@@ -5,7 +5,21 @@
     "AuctionTides"
   ],
   "setup": {
-    "world": "default",
+    "world": {
+      "base": "default",
+      "set": {
+        "auctions.2589": [
+          [
+            1720,
+            400
+          ],
+          [
+            1800,
+            600
+          ]
+        ]
+      }
+    },
     "savedVariables": {
       "AuctionTides": {
         "account": "fixtures/trends.AuctionTides.account.lua"
@@ -106,6 +120,63 @@
       "expect": {
         "lua": "AuctionTidesDB.settings.detailView",
         "equals": "chart"
+      }
+    },
+    {
+      "click": {
+        "text": "Linen Cloth"
+      },
+      "say": "Each buy says when to come back and sell: the best time this week, after the dip has had time to recover."
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "sell Sat 20-24"
+        }
+      }
+    },
+    {
+      "run": "SANDBOX.OpenAH()",
+      "say": "At the Auction House, buy 20 Linen Cloth.",
+      "hold": 2
+    },
+    {
+      "run": "SANDBOX.BuyFromAH(2589, 20)"
+    },
+    {
+      "wait": {
+        "for": {
+          "chat": "Bought 20x"
+        },
+        "timeout": 5
+      },
+      "say": "Auction Tides records the purchase and says when to sell."
+    },
+    {
+      "expect": {
+        "chat": "Best time to sell: Saturday 20-24"
+      }
+    },
+    {
+      "slash": "/tides now"
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "Bought: when to sell (1)"
+        }
+      }
+    },
+    {
+      "hover": {
+        "text": "Linen Cloth",
+        "nth": 3
+      },
+      "say": "Hover it: what you paid, and what selling now or later would make."
+    },
+    {
+      "expect": {
+        "tooltip": "You last bought 20x at 17"
       }
     },
     {
