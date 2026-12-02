@@ -44,6 +44,14 @@
       "type": "rage"
     },
     {
+      "expect": {
+        "shown": {
+          "text": "Vendor (Moonbrook, Westfall +2)"
+        }
+      },
+      "say": "Vendor recipes say where to buy them: the town and zone of the nearest vendor, and how many others sell it."
+    },
+    {
       "click": {
         "text": "Rage Potion",
         "within": "MissingRecipesFrame",
