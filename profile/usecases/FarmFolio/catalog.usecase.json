@@ -1,0 +1,394 @@
+{
+  "title": "What's worth farming",
+  "summary": "One tab per gathering profession you have: what it gathers, the skill it needs, the latest AH price and supply, and where to farm it. The best-paying things you can gather are highlighted.",
+  "addons": [
+    "FarmFolio"
+  ],
+  "setup": {
+    "world": {
+      "base": "default",
+      "set": {
+        "professions": {
+          "Herbalism": {
+            "skillLineID": 182,
+            "skillLevel": 240,
+            "maxSkillLevel": 300,
+            "recipes": {}
+          },
+          "Mining": {
+            "skillLineID": 186,
+            "skillLevel": 150,
+            "maxSkillLevel": 225,
+            "recipes": {}
+          }
+        },
+        "items.2447": {
+          "name": "Peacebloom",
+          "sellPrice": 10,
+          "classID": 7,
+          "stack": 20,
+          "icon": 133939,
+          "quality": 1
+        },
+        "items.765": {
+          "name": "Silverleaf",
+          "sellPrice": 10,
+          "classID": 7,
+          "stack": 20,
+          "icon": 134190,
+          "quality": 1
+        },
+        "items.3818": {
+          "name": "Fadeleaf",
+          "sellPrice": 10,
+          "classID": 7,
+          "stack": 20,
+          "icon": 134183,
+          "quality": 1
+        },
+        "items.3358": {
+          "name": "Khadgar's Whisker",
+          "sellPrice": 10,
+          "classID": 7,
+          "stack": 20,
+          "icon": 134188,
+          "quality": 1
+        },
+        "items.4625": {
+          "name": "Firebloom",
+          "sellPrice": 10,
+          "classID": 7,
+          "stack": 20,
+          "icon": 134200,
+          "quality": 1
+        },
+        "items.8831": {
+          "name": "Purple Lotus",
+          "sellPrice": 10,
+          "classID": 7,
+          "stack": 20,
+          "icon": 134198,
+          "quality": 1
+        },
+        "items.8838": {
+          "name": "Sungrass",
+          "sellPrice": 10,
+          "classID": 7,
+          "stack": 20,
+          "icon": 134221,
+          "quality": 1
+        },
+        "items.8845": {
+          "name": "Ghost Mushroom",
+          "sellPrice": 10,
+          "classID": 7,
+          "stack": 20,
+          "icon": 134529,
+          "quality": 1
+        },
+        "items.13468": {
+          "name": "Black Lotus",
+          "sellPrice": 10,
+          "classID": 7,
+          "stack": 20,
+          "icon": 134202,
+          "quality": 2
+        },
+        "items.13463": {
+          "name": "Dreamfoil",
+          "sellPrice": 10,
+          "classID": 7,
+          "stack": 20,
+          "icon": 134215,
+          "quality": 1
+        },
+        "items.2771": {
+          "name": "Tin Ore",
+          "sellPrice": 10,
+          "classID": 7,
+          "stack": 20,
+          "icon": 134579,
+          "quality": 1
+        },
+        "items.2772": {
+          "name": "Iron Ore",
+          "sellPrice": 10,
+          "classID": 7,
+          "stack": 20,
+          "icon": 134572,
+          "quality": 1
+        },
+        "items.3858": {
+          "name": "Mithril Ore",
+          "sellPrice": 10,
+          "classID": 7,
+          "stack": 20,
+          "icon": 134576,
+          "quality": 1
+        },
+        "items.10620": {
+          "name": "Thorium Ore",
+          "sellPrice": 10,
+          "classID": 7,
+          "stack": 20,
+          "icon": 134566,
+          "quality": 1
+        },
+        "auctions.2447": [
+          [
+            40,
+            40
+          ],
+          [
+            44,
+            60
+          ]
+        ],
+        "auctions.765": [
+          [
+            25,
+            40
+          ],
+          [
+            27,
+            60
+          ]
+        ],
+        "auctions.3818": [
+          [
+            900,
+            40
+          ],
+          [
+            990,
+            60
+          ]
+        ],
+        "auctions.3358": [
+          [
+            2500,
+            40
+          ],
+          [
+            2750,
+            60
+          ]
+        ],
+        "auctions.4625": [
+          [
+            1800,
+            40
+          ],
+          [
+            1980,
+            60
+          ]
+        ],
+        "auctions.8831": [
+          [
+            3000,
+            40
+          ],
+          [
+            3300,
+            60
+          ]
+        ],
+        "auctions.8838": [
+          [
+            4500,
+            40
+          ],
+          [
+            4950,
+            60
+          ]
+        ],
+        "auctions.8845": [
+          [
+            9000,
+            40
+          ],
+          [
+            9900,
+            60
+          ]
+        ],
+        "auctions.13468": [
+          [
+            150000,
+            40
+          ],
+          [
+            165000,
+            60
+          ]
+        ],
+        "auctions.13463": [
+          [
+            6000,
+            40
+          ],
+          [
+            6600,
+            60
+          ]
+        ],
+        "auctions.2770": [
+          [
+            160,
+            40
+          ],
+          [
+            176,
+            60
+          ]
+        ],
+        "auctions.2771": [
+          [
+            300,
+            40
+          ],
+          [
+            330,
+            60
+          ]
+        ],
+        "auctions.2772": [
+          [
+            1100,
+            40
+          ],
+          [
+            1210,
+            60
+          ]
+        ],
+        "auctions.3858": [
+          [
+            1500,
+            40
+          ],
+          [
+            1650,
+            60
+          ]
+        ],
+        "auctions.10620": [
+          [
+            2600,
+            40
+          ],
+          [
+            2860,
+            60
+          ]
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "say": "At the Auction House, another addon runs a full scan. Farm Folio reads every price from it.",
+      "run": "SANDBOX.OpenAH()"
+    },
+    {
+      "run": "C_AuctionHouse.ReplicateItems()"
+    },
+    {
+      "wait": {
+        "for": {
+          "chat": "Prices updated from the full AH scan"
+        },
+        "timeout": 8
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "frame": "FarmFolioButtonAuctionHouseFrame"
+        }
+      },
+      "say": "A Farm Folio button sits under the AH (and the professions window)."
+    },
+    {
+      "click": {
+        "frame": "FarmFolioButtonAuctionHouseFrame"
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "Herbalism 240",
+          "within": "FarmFolioFrame"
+        }
+      },
+      "say": "One tab per gathering profession this character has: Herbalism and Mining, no Skinning."
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "Mining 150",
+          "within": "FarmFolioFrame"
+        }
+      }
+    },
+    {
+      "expect": {
+        "lua": "not (FarmFolio.MyProfessions()[3])"
+      }
+    },
+    {
+      "hover": {
+        "text": "Sungrass",
+        "within": "FarmFolioFrame"
+      },
+      "say": "Sorted by price. The three best-paying herbs you can gather now are highlighted in green."
+    },
+    {
+      "expect": {
+        "tooltip": [
+          "One of the best-paying",
+          "Most nodes (spawn points)"
+        ]
+      }
+    },
+    {
+      "say": "Hover any of them: price and supply, the skill it needs, and the zones with the most nodes.",
+      "hold": 3
+    },
+    {
+      "click": {
+        "text": "Only what I can gather",
+        "within": "FarmFolioFrame"
+      },
+      "say": "Hide what you can't gather yet (Ghost Mushroom, Dreamfoil, Black Lotus need more skill)."
+    },
+    {
+      "expect": {
+        "lua": "FarmFolioDB.settings.onlyGatherable",
+        "equals": true
+      }
+    },
+    {
+      "click": {
+        "text": "Mining 150",
+        "within": "FarmFolioFrame"
+      },
+      "say": "Mining: ores, stones and the gems that come with them."
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "Iron Ore",
+          "within": "FarmFolioFrame"
+        }
+      }
+    },
+    {
+      "expect": {
+        "noErrors": true
+      }
+    }
+  ]
+}

@@ -1291,6 +1291,18 @@ function C_TradeSkillUI.SetShowUnlearned() end
 function C_TradeSkillUI.GetCategories() return {} end
 function C_TradeSkillUI.GetCategoryInfo() return nil end
 
+-- C_SkillInfo (WoW Forever has it): a skill line by ID, from the world's professions (by skillLineID).
+C_SkillInfo = C_SkillInfo or {}
+function C_SkillInfo.GetSkillLineInfoByID(skillLineID)
+    for name, prof in pairs(Professions()) do
+        if (prof.skillLineID or 185) == skillLineID then
+            return { skillLineID = skillLineID, name = name, skillLineDisplayName = name, rank = prof.skillLevel or 1,
+                skillLineRank = prof.skillLevel or 1, maxRank = prof.maxSkillLevel or 300, skillLineMaxRank = prof.maxSkillLevel or 300 }
+        end
+    end
+    return nil
+end
+
 function GetProfessions()
     local names = {}
     for name in pairs(Professions()) do names[#names + 1] = name end
