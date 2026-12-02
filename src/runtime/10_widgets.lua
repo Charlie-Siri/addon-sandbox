@@ -698,9 +698,19 @@ function Texture:RemoveMaskTexture() end
 function Texture:SetNonBlocking() end
 function Texture:SetBlockingLoadsRequested() end
 function Texture:ResetTexCoord() State(self).tc = nil; Repaint() end
-function Texture:SetStartPoint() end
-function Texture:SetEndPoint() end
-function Texture:SetThickness() end
+-- Lines (Frame:CreateLine): two anchored end points and a thickness, drawn as a rotated texture.
+local function LineEnd(self, key, method, point, rel, x, y)
+    local s = State(self)
+    point = type(point) == "string" and point:upper() or "CENTER"
+    if not POINTS[point] then error(("%s: invalid anchor point '%s'"):format(method, tostring(point)), 3) end
+    if type(rel) == "number" then rel, x, y = nil, rel, x end
+    s[key] = { point = point, rel = rel ~= nil and ResolveRelative(rel, method) or nil, x = tonumber(x) or 0, y = tonumber(y) or 0 }
+    Repaint()
+end
+function Texture:SetStartPoint(point, rel, x, y) LineEnd(self, "lineStart", "SetStartPoint", point, rel, x, y) end
+function Texture:SetEndPoint(point, rel, x, y) LineEnd(self, "lineEnd", "SetEndPoint", point, rel, x, y) end
+function Texture:SetThickness(t) State(self).thickness = tonumber(t) or 1; Repaint() end
+function Texture:GetThickness() return State(self).thickness or 1 end
 Class("MaskTexture", "Texture")
 Class("Line", "Texture")
 
@@ -1868,7 +1878,31 @@ function S.BuildRender()
         local hovered = S.hover == f or fs.highlightLocked
         for _, region in ipairs(fs.regions) do
             local rs = W[region]
-            if rs.shown and (rs.layer ~= "HIGHLIGHT" or hovered) and ButtonRegionShown(fs, rs.buttonRole) then
+            local line = rs.lineStart and rs.lineEnd and rs.shown and (rs.color or rs.file)
+            if line then
+                -- A line: a texture as long as the two end points are apart, rotated to join them.
+                local es = EffectiveScale(rs)
+                local function End(e)
+                    local rr = Resolve(e.rel or rs.parent)
+                    if not rr then return nil end
+                    local x, y = PointCoord(rr, e.point)
+                    return x + e.x * es, y + e.y * es
+                end
+                local x1, y1 = End(rs.lineStart)
+                local x2, y2 = End(rs.lineEnd)
+                if x1 and x2 then
+                    local dx, dy = x2 - x1, y2 - y1
+                    local len, th = math.sqrt(dx * dx + dy * dy), (rs.thickness or 1) * es
+                    local cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
+                    if len > 0 then
+                        Emit({ strata, level, fs.id, LAYERS[rs.layer] or 3, rs.sublevel or 0, rs.id }, fmt(
+                            '"k":"t","id":%d,"x":%s,"y":%s,"w":%s,"h":%s,"a":%.3f,"tex":%s,"atl":null,"c":%s,"vc":%s,"tc":null,"bl":%s,"ds":false,"rot":%s,"gr":null',
+                            rs.id, Num(cx - len / 2), Num(sh - cy - th / 2), Num(len), Num(th), a * rs.alpha,
+                            rs.file and JS(rs.file) or "null", Color(rs.color), Color(rs.vc), JS(rs.blend or "BLEND"),
+                            Num((math.atan2 or math.atan)(dy, dx))), clip)
+                    end
+                end
+            elseif rs.shown and (rs.layer ~= "HIGHLIGHT" or hovered) and ButtonRegionShown(fs, rs.buttonRole) then
                 local rr = Resolve(region)
                 if rr and rr.w > 0 and rr.h > 0 and not Outside(clip, rr) then
                     local ra = a * rs.alpha
