@@ -1,0 +1,121 @@
+{
+  "title": "Time to sell what you have",
+  "summary": "Auction Tides reads your bags and bank and lists what's worth selling now, and when to come back for the rest.",
+  "addons": [
+    "AuctionTides"
+  ],
+  "setup": {
+    "world": {
+      "base": "default",
+      "set": {
+        "auctions.2589": [
+          [
+            1720,
+            400
+          ],
+          [
+            1800,
+            600
+          ]
+        ]
+      }
+    },
+    "savedVariables": {
+      "AuctionTides": {
+        "account": "fixtures/trends.AuctionTides.account.lua"
+      }
+    },
+    "run": "-- (setup.run) Four weeks of generated AH prices, relative to the sandbox clock, for five watched trade goods.\n-- Every 3 hours, with a weekly pattern (Tuesday morning cheap, Saturday evening dear) and a little noise.\nlocal now = math.floor(time() / 3600)\nlocal start = now - 28 * 24\nlocal function weekly(h)\n    local t = date(\"*t\", h * 3600)\n    if t.wday == 3 and t.hour >= 8 and t.hour < 12 then return 0.9 end\n    if t.wday == 7 and t.hour >= 20 then return 1.1 end\n    return 1\nend\nlocal function noise(h) return 1 + (((h * 7919) % 97) / 97 - 0.5) * 0.04 end\nlocal function series(level, extra, nowFactor)\n    local parts = {}\n    for h = start, now - 3, 3 do\n        parts[#parts + 1] = (\"%d,%d,%d,\"):format(h, math.floor(level(h) * weekly(h) * extra(h) * noise(h)), 200)\n    end\n    parts[#parts + 1] = (\"%d,%d,%d,\"):format(now, math.floor(level(now) * weekly(now) * nowFactor), 150)\n    return table.concat(parts, \";\")\nend\nlocal function flat() return 2000 end\nlocal function none() return 1 end\nlocal function weeks(h) return (h - now) / 168 end\nlocal function falling(h) return 2000 * 0.92 ^ weeks(h) end   -- -8% a week\nlocal function rising(h) return 2000 * 1.06 ^ weeks(h) end    -- +6% a week\nlocal function dips(h) return (h % 84) < 6 and 0.85 or 1 end   -- a -15% dip every 3.5 days, gone 6 h later\nlocal function spikes(h) return (h % 84) < 6 and 1.15 or 1 end\n\nAuctionTidesDB.realms[GetRealmName() .. \"-\" .. UnitFactionGroup(\"player\")] = {\n    series = {\n        [2589] = series(flat, dips, 0.86),       -- Linen Cloth: steady market, dips recover, a dip now\n        [2592] = series(falling, none, 0.88),    -- Wool Cloth: falling 8% a week, a dip now\n        [2770] = series(rising, none, 0.88),     -- Copper Ore: rising 6% a week, a dip now\n        [4306] = series(falling, none, 1.0),     -- Silk Cloth: falling, priced right on its trend\n        [2672] = series(flat, spikes, 1.15),     -- Stringy Wolf Meat: a spike now; earlier spikes faded\n    },\n    scans = { { time() - 600, \"full\", 5, 5 } },\n}\n\n-- Bags: Silk Cloth (falling market), Stringy Wolf Meat (a spike now), Linen Cloth (a dip now). Bank: Wool Cloth, Copper Ore.\nSANDBOX.world.bags[0] = { size = 16, slots = { [1] = { id = 4306, count = 20 }, [2] = { id = 2672, count = 10 }, [3] = { id = 2589, count = 20 } } }\nSANDBOX.world.bags[-1] = { size = 24, slots = { [1] = { id = 2592, count = 15 }, [2] = { id = 2770, count = 15 } } }\n"
+  },
+  "steps": [
+    {
+      "say": "Your bags hold Silk Cloth, wolf meat and Linen Cloth. Open Auction Tides on the Now tab.",
+      "slash": "/tides now"
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "Time to sell: yours (2)"
+        }
+      }
+    },
+    {
+      "hover": {
+        "text": "Stringy Wolf Meat] x10",
+        "within": "AuctionTidesFrame"
+      },
+      "say": "Wolf meat spiked, and earlier spikes faded within days: sell it now."
+    },
+    {
+      "expect": {
+        "tooltip": "You have 10"
+      }
+    },
+    {
+      "hover": {
+        "text": "Silk Cloth] x20",
+        "within": "AuctionTidesFrame"
+      },
+      "say": "Silk Cloth's market keeps falling: later will pay less."
+    },
+    {
+      "expect": {
+        "tooltip": "Sell soon: the market is falling"
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "Yours: sell later"
+        }
+      }
+    },
+    {
+      "say": "Linen Cloth is in a dip: the list says when to come back.",
+      "hold": 3
+    },
+    {
+      "say": "Open the bank: what's in it counts too.",
+      "run": "SANDBOX.FireEvent('BANKFRAME_OPENED')"
+    },
+    {
+      "wait": {
+        "for": {
+          "lua": "AuctionTidesCharDB.bank ~= nil"
+        },
+        "timeout": 3
+      }
+    },
+    {
+      "slash": "/tides now"
+    },
+    {
+      "expect": {
+        "lua": "AuctionTidesCharDB.bank.items[2592]",
+        "equals": 15
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "x15"
+        }
+      },
+      "say": "Copper Ore and Wool Cloth from the bank join the lists."
+    },
+    {
+      "slash": "/tides sell",
+      "say": "/tides sell says the same in chat."
+    },
+    {
+      "expect": {
+        "chat": "Time to sell (yours)"
+      }
+    },
+    {
+      "expect": {
+        "noErrors": true
+      }
+    }
+  ]
+}

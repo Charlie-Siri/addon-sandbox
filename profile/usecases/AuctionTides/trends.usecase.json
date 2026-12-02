@@ -163,20 +163,20 @@
     {
       "expect": {
         "shown": {
-          "text": "Bought: when to sell (1)"
+          "text": "Yours: sell later (1)"
         }
       }
     },
     {
       "hover": {
-        "text": "Linen Cloth",
-        "nth": 3
+        "text": "Linen Cloth] x",
+        "within": "AuctionTidesFrame"
       },
       "say": "Hover it: what you paid, and what selling now or later would make."
     },
     {
       "expect": {
-        "tooltip": "You last bought 20x at 17"
+        "tooltip": "You bought 20x at 17"
       }
     },
     {
