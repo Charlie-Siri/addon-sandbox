@@ -591,6 +591,42 @@ function CloseMerchant()
 end
 
 ---------------------------------------------------------------------------
+-- Currencies: world.currencies[id] = { name, quantity, maxQuantity, icon }
+---------------------------------------------------------------------------
+function CurrencyRec(id)
+    id = tonumber(id)
+    local c = S.world.currencies[id] or S.world.currencies[tostring(id)]
+    if not c then
+        c = { name = "Currency " .. tostring(id), quantity = 0, maxQuantity = 0, icon = 133784 }
+        S.world.currencies[id] = c
+    end
+    return c
+end
+C_CurrencyInfo = C_CurrencyInfo or {}
+function C_CurrencyInfo.GetCurrencyInfo(id)
+    local c = S.world.currencies[tonumber(id)] or S.world.currencies[tostring(id)]
+    if not c then return nil end
+    return { name = c.name, quantity = c.quantity or 0, maxQuantity = c.maxQuantity or 0, iconFileID = c.icon or 133784,
+        quality = c.quality or 1, discovered = true, isAccountWide = false, canEarnPerWeek = false, quantityEarnedThisWeek = 0,
+        maxWeeklyQuantity = 0, totalEarned = c.quantity or 0, useTotalEarnedForMaxQty = false }
+end
+function C_CurrencyInfo.GetCurrencyLink(id, amount)
+    local c = CurrencyRec(id)
+    return ("|cffffffff|Hcurrency:%d:%d|h[%s]|h|r"):format(tonumber(id), amount or 0, c.name)
+end
+function S.AddCurrency(id, amount)
+    local c = CurrencyRec(id)
+    local before = c.quantity or 0
+    c.quantity = before + amount
+    if (c.maxQuantity or 0) > 0 then c.quantity = math.min(c.quantity, c.maxQuantity) end
+    local change = c.quantity - before
+    local text = ("You receive currency: %s x%d."):format(C_CurrencyInfo.GetCurrencyLink(id, amount), amount)
+    host.chat(text, 0, 0.67, 0)
+    S.FireEvent("CHAT_MSG_CURRENCY", text)
+    S.FireEvent("CURRENCY_DISPLAY_UPDATE", tonumber(id), c.quantity, change, 0, 0)
+end
+
+---------------------------------------------------------------------------
 -- Loot (retail-style loot window: LootFrame.ScrollBox elements with .Item and GetSlotIndex())
 ---------------------------------------------------------------------------
 function GetNumLootItems() return S.lootSlots and #S.lootSlots or 0 end
@@ -598,6 +634,7 @@ local function LootSlotData(slot) return S.lootSlots and S.lootSlots[slot] end
 function GetLootSlotType(slot)
     local s = LootSlotData(slot)
     if not s or s.cleared then return Enum.LootSlotType.None end
+    if s.currency then return Enum.LootSlotType.Currency end
     return s.money and Enum.LootSlotType.Money or Enum.LootSlotType.Item
 end
 function LootSlotHasItem(slot) local s = LootSlotData(slot) return s ~= nil and not s.cleared and s.id ~= nil end
@@ -605,14 +642,23 @@ function GetLootSlotInfo(slot)
     local s = LootSlotData(slot)
     if not s or s.cleared then return nil end
     if s.money then return COIN_ICON, GetCoinText(s.money, "\n"), 0, nil, 0, false, false, nil, false end
+    if s.currency then
+        local c = CurrencyRec(s.currency)
+        return c.icon, c.name, s.count or 1, s.currency, c.quality or 1, false, false, nil, false
+    end
     local r = ItemRec(s.id)
     return r.icon, r.name, s.count or 1, nil, r.quality, false, false, nil, false
 end
 function GetLootSlotLink(slot)
     local s = LootSlotData(slot)
+    if s and s.currency and not s.cleared then return C_CurrencyInfo.GetCurrencyLink(s.currency, s.count or 1) end
     if s and s.id and not s.cleared then return ItemLink(ItemRec(s.id)) end
 end
-function GetLootSourceInfo(slot) return "Creature-0-0-0-0-1-0000000000", 1 end
+-- The corpse a slot came from: the loot preset's "source" GUID, or "npc" (an NPC ID, as a creature GUID).
+function GetLootSourceInfo(slot)
+    local s = LootSlotData(slot)
+    return (s and s.source) or "Creature-0-0-0-0-1-0000000000", (s and s.count) or 1
+end
 function IsFishingLoot() return false end
 function GetLootMethod() return "freeforall" end
 function GetLootThreshold() return 2 end
@@ -620,6 +666,7 @@ function LootSlot(slot)
     local s = LootSlotData(slot)
     if not s or s.cleared then return end
     if s.money then S.AddMoney(s.money)
+    elseif s.currency then S.AddCurrency(s.currency, s.count or 1)
     else
         local left = S.AddItem(s.id, s.count or 1)
         if left > 0 then return end
@@ -731,8 +778,11 @@ function S.OpenLoot(index)
     if not preset then return end
     if S.lootSlots then CloseLoot() end
     local slots = {}
-    if preset.money and preset.money > 0 then slots[#slots + 1] = { money = preset.money } end
-    for _, item in ipairs(preset.items or {}) do slots[#slots + 1] = { id = item.id, count = item.count or 1 } end
+    local source = preset.source or (preset.npc and ("Creature-0-1-0-1-%d-00000ABCDE"):format(preset.npc)) or nil
+    if preset.money and preset.money > 0 then slots[#slots + 1] = { money = preset.money, source = source } end
+    for _, item in ipairs(preset.items or {}) do
+        slots[#slots + 1] = { id = item.id, currency = item.currency, count = item.count or 1, source = source }
+    end
     S.lootSlots = slots
     local auto = S.world.client.autoLoot and true or false
     S.FireEvent("LOOT_READY", auto)

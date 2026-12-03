@@ -1,0 +1,178 @@
+{
+  "title": "Don't leave the Real behind",
+  "summary": "A boss dies and its Tarnished Undermine Real is still on the corpse: Real Deal shows a big alert until you loot it, and stays quiet for bosses you already looted today.",
+  "addons": [
+    "RealDeal"
+  ],
+  "setup": {
+    "world": {
+      "base": "default",
+      "set": {
+        "player.level": 60,
+        "player.instance": {
+          "name": "Blackrock Depths",
+          "type": "party",
+          "instanceID": 230
+        },
+        "currencies.3469": {
+          "name": "Tarnished Undermine Real",
+          "quantity": 12,
+          "maxQuantity": 165,
+          "icon": 133784
+        }
+      }
+    },
+    "run": "-- Two corpses: Emperor Thaurissan (2 Reals and an item) and General Angerforge (no Real for you: looted it earlier today).\nSANDBOX.world.loot = {\n    { name = \"Emperor Dagran Thaurissan\", npc = 9019, money = 4210, items = { { currency = 3469, count = 2 }, { id = 2589, count = 3 } } },\n    { name = \"General Angerforge\", npc = 9033, money = 1980, items = { { id = 2589, count = 2 } } },\n}\n"
+  },
+  "steps": [
+    {
+      "say": "In Blackrock Depths, Real Deal says how many Reals are still yours to loot today.",
+      "wait": {
+        "for": {
+          "chat": "11 Reals to loot in Blackrock Depths today"
+        },
+        "timeout": 5
+      }
+    },
+    {
+      "say": "Emperor Thaurissan goes down.",
+      "run": "SANDBOX.Kill(9019, 'Emperor Dagran Thaurissan')"
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "LOOT YOUR 2 REALS!"
+        }
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "Emperor Dagran Thaurissan"
+        }
+      }
+    },
+    {
+      "say": "A big alert, with the raid warning sound, until the Real is picked up.",
+      "hold": 3
+    },
+    {
+      "say": "Open the corpse: it's in this loot.",
+      "run": "SANDBOX.OpenLoot(1)"
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "It's in this loot window"
+        }
+      }
+    },
+    {
+      "click": {
+        "text": "Tarnished Undermine Real",
+        "within": "LootFrame"
+      },
+      "say": "Click the coin."
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "REAL LOOTED! +2"
+        }
+      }
+    },
+    {
+      "expect": {
+        "lua": "RealDealCharDB.claims.thaurissan.how",
+        "equals": "looted"
+      }
+    },
+    {
+      "expect": {
+        "lua": "(function() local n=0 for _, l in ipairs(RealDealLog.lines or {}) do if tostring(l):find('Chat: Looted 2 Reals', 1, true) then n=n+1 end end return n end)()",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "lua": "C_CurrencyInfo.GetCurrencyInfo(3469).quantity",
+        "equals": 14
+      }
+    },
+    {
+      "say": "Thaurissan is done for today.",
+      "hold": 3.5
+    },
+    {
+      "expect": {
+        "lua": "RealDealAlert:IsShown()",
+        "equals": false
+      }
+    },
+    {
+      "say": "General Angerforge dies. His Real was looted earlier today, before Real Deal knew.",
+      "run": "SANDBOX.Kill(9033, 'General Angerforge')"
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "LOOT YOUR REAL!"
+        }
+      }
+    },
+    {
+      "run": "SANDBOX.OpenLoot(2)",
+      "say": "His loot has no Real for you: the alert goes away and he stays quiet until the daily reset."
+    },
+    {
+      "expect": {
+        "chat": "No Real in General Angerforge's loot"
+      }
+    },
+    {
+      "expect": {
+        "lua": "RealDealAlert:IsShown()",
+        "equals": false
+      }
+    },
+    {
+      "run": "SANDBOX.Kill(9033, 'General Angerforge', 77)",
+      "say": "Same boss again (another run today): no alert."
+    },
+    {
+      "expect": {
+        "lua": "RealDealAlert:IsShown()",
+        "equals": false
+      }
+    },
+    {
+      "slash": "/reals",
+      "say": "/reals lists what's left in this dungeon today."
+    },
+    {
+      "expect": {
+        "chat": "8 of 10 bosses left (8 Reals)"
+      }
+    },
+    {
+      "slash": "/reals test",
+      "say": "/reals test shows the alert; Dismiss hides it."
+    },
+    {
+      "click": {
+        "frame": "RealDealAlertDismiss"
+      }
+    },
+    {
+      "expect": {
+        "lua": "RealDealAlert:IsShown()",
+        "equals": false
+      }
+    },
+    {
+      "expect": {
+        "noErrors": true
+      }
+    }
+  ]
+}

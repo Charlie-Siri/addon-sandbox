@@ -143,7 +143,7 @@ function S.SetWorld(literal)
     local fn, err = loadstring("return " .. literal, "world")
     if not fn then error("Bad world data: " .. err) end
     local world = fn() or {}
-    for _, key in ipairs({ "player", "client", "items", "bags", "merchants", "auctions", "loot", "professions", "mail" }) do
+    for _, key in ipairs({ "player", "client", "items", "bags", "merchants", "auctions", "loot", "professions", "mail", "currencies" }) do
         world[key] = world[key] or {}
     end
     S.world = world
@@ -619,8 +619,17 @@ function GetNumGroupMembers() return 0 end
 function GetNumSubgroupMembers() return 0 end
 function IsInGuild() return Player().guild ~= nil end
 function GetGuildInfo(unit) if Unit(unit) == Player() and Player().guild then return Player().guild, "Member", 4 end end
-function IsInInstance() return false, "none" end
-function GetInstanceInfo() return GetZoneText(), "none", 0, "", 5, 0, false, 0, 0 end
+-- world.player.instance = { name, type ("party", "raid"), instanceID }: inside a dungeon.
+function IsInInstance()
+    local i = Player().instance
+    if i then return true, i.type or "party" end
+    return false, "none"
+end
+function GetInstanceInfo()
+    local i = Player().instance
+    if i then return i.name, i.type or "party", 1, "Normal", 5, 0, false, i.instanceID or 0, 0 end
+    return GetZoneText(), "none", 0, "", 5, 0, false, 0, 0
+end
 function GetZoneText() return Player().zone or "Orgrimmar" end
 GetRealZoneText = GetZoneText
 function GetSubZoneText() return Player().subZone or "" end

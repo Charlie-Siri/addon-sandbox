@@ -335,6 +335,17 @@ function S.Hit(from, to, amount, spellName)
     end
 end
 
+-- An NPC dies (by its NPC ID): the combat log's UNIT_DIED, with a creature GUID. Returns the GUID.
+function S.Kill(npcID, name, spawn)
+    local guid = ("Creature-0-1-0-1-%d-%010X"):format(tonumber(npcID) or 0, tonumber(spawn) or 0xABCDE)
+    local ev = { GetTime(), "UNIT_DIED", false, "", nil, 0x80000000, 0, guid, name or ("NPC " .. tostring(npcID)), 0xA48, 0 }
+    ev.n = #ev
+    currentEvent = ev
+    S.FireEvent("COMBAT_LOG_EVENT_UNFILTERED")
+    currentEvent = nil
+    return guid
+end
+
 ---------------------------------------------------------------------------
 -- Pings
 ---------------------------------------------------------------------------

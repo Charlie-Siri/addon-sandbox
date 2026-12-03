@@ -22,8 +22,8 @@ local function none() return 1 end
 local function weeks(h) return (h - now) / 168 end
 local function falling(h) return 2000 * 0.92 ^ weeks(h) end   -- -8% a week
 local function rising(h) return 2000 * 1.06 ^ weeks(h) end    -- +6% a week
-local function dips(h) return (h % 84) < 6 and 0.85 or 1 end   -- a -15% dip every 3.5 days, gone 6 h later
-local function spikes(h) return (h % 84) < 6 and 1.15 or 1 end
+local function dips(h) return ((h - start + 42) % 84) < 6 and 0.85 or 1 end   -- a -15% dip every 3.5 days, gone 6 h later
+local function spikes(h) return ((h - start + 42) % 84) < 6 and 1.15 or 1 end
 
 AuctionTidesDB.realms[GetRealmName() .. "-" .. UnitFactionGroup("player")] = {
     series = {

@@ -85,6 +85,13 @@ Any action step can carry a `say`. The caption shows while the step runs and poi
 
 `world` actions: `{"open": "merchant", "name": "Shan'ti"}` (or `"index": 1`), `{"open": "ah"}`, `{"open": "loot", "name": "Wolf"}`, `{"open": "profession", "name": "Cooking"}`, `{"open": "mail"}`, `{"open": "bags"}`, `{"close": "merchant"}` (any of those), `{"combat": true}`, `{"money": 50000}` (copper), `{"give": {"item": 2589, "count": 20}}`, `{"take": {"item": 2589, "count": 5}}`, `{"buy": {"item": 2589, "count": 20}}` (AH, must be open), `{"sell": {"item": 2589, "count": 5, "price": 30}}` (AH sale; the invoice arrives by mail), `{"aura": {"add": 1126, "remaining": 60}}`, `{"aura": {"remove": 1126}}`, `{"cast": 1126}`, `{"hit": {"from": "party1", "to": "enemy:2", "amount": 300}}` (one hit: health, combat state, threat, the combat log and UNIT_HEALTH; units are `player`, `party1`–`party4` and `enemy:<id>`) and `{"set": {"player.level": 30}}`.
 
+Dungeons, kills and currencies (from `run` steps and the world):
+
+- `world.player.instance = { "name": "Blackrock Depths", "type": "party", "instanceID": 230 }` makes `IsInInstance()` and `GetInstanceInfo()` report that instance.
+- `world.currencies[id] = { "name", "quantity", "maxQuantity", "icon" }` backs `C_CurrencyInfo.GetCurrencyInfo` and `GetCurrencyLink`.
+- A loot preset can hold currency (`items: [{ "currency": 3469, "count": 2 }]`) and a corpse (`"npc": 9019`, or a `"source"` GUID) that `GetLootSourceInfo` returns. Looting currency adds it and fires `CURRENCY_DISPLAY_UPDATE` and `CHAT_MSG_CURRENCY`.
+- `SANDBOX.Kill(npcID, name[, spawn])` fires the combat log's `UNIT_DIED` for that NPC (GUID `Creature-0-1-0-1-<npcID>-<spawn>`, the same corpse a loot preset's `npc` points at).
+
 ### Targets: how steps find things
 
 Point at things the way a viewer would: by the text on them.
