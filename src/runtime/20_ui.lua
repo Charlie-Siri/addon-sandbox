@@ -1016,8 +1016,73 @@ function SendChatMessage(msg, chatType, language, target)
     if chatType == "WHISPER" then host.chat(("To [%s]: %s"):format(tostring(target), msg), 1, 0.5, 1)
     elseif chatType == "SAY" then host.chat(("[%s] says: %s"):format(name, msg), 1, 1, 1)
     else host.chat(("[%s] [%s]: %s"):format(chatType, name, msg), 0.67, 0.67, 1) end
+    if chatType == "WHISPER" then
+        -- Your own whisper comes back as _INFORM, with the receiver as the "sender".
+        S.FireEvent("CHAT_MSG_WHISPER_INFORM", msg, tostring(target), "", "", tostring(target), "", 0, 0, "", 0, 0, "")
+        return
+    end
     S.FireEvent("CHAT_MSG_" .. chatType, msg, name .. "-" .. GetRealmName(), "", "", name, "", 0, 0, "", 0, 0, UnitGUID("player"))
 end
+
+-- Friends: world.friends = { { name, connected, level, className, area } },
+-- world.bnetFriends = { { accountID, battleTag, accountName, isOnline, characterName, client ("WoW", "BSAp"...), realmName, factionName } }
+local function Friends() return S.world.friends or {} end
+local function BNetFriends() return S.world.bnetFriends or {} end
+C_FriendList = C_FriendList or {}
+function C_FriendList.GetNumFriends() return #Friends() end
+function C_FriendList.GetNumOnlineFriends()
+    local n = 0
+    for _, f in ipairs(Friends()) do if f.connected then n = n + 1 end end
+    return n
+end
+function C_FriendList.GetFriendInfoByIndex(i)
+    local f = Friends()[i]
+    if not f then return nil end
+    return { name = f.name, connected = f.connected and true or false, level = f.level or 60, className = f.className or "Warrior",
+        area = f.area or "Orgrimmar", notes = f.notes, guid = f.guid or ("Player-91-%08X"):format(i), afk = false, dnd = false, mobile = false }
+end
+function C_FriendList.GetFriendInfo(name)
+    for i, f in ipairs(Friends()) do if f.name:lower() == tostring(name):lower() then return C_FriendList.GetFriendInfoByIndex(i) end end
+end
+function C_FriendList.IsFriend(guid) return false end
+function C_FriendList.ShowFriends() end
+function BNGetNumFriends()
+    local online = 0
+    for _, f in ipairs(BNetFriends()) do if f.isOnline then online = online + 1 end end
+    return #BNetFriends(), online
+end
+C_BattleNet = C_BattleNet or {}
+local function BNetAccountInfo(i, f)
+    local game = f.isOnline and f.client and {
+        gameAccountID = f.gameAccountID or (1000 + i), clientProgram = f.client, isOnline = true,
+        characterName = f.characterName, realmName = f.realmName, factionName = f.factionName, isInCurrentRegion = true,
+    } or { isOnline = false }
+    return { bnetAccountID = f.accountID or i, accountName = f.accountName or (f.battleTag or ""):match("^[^#]+"),
+        battleTag = f.battleTag, isFriend = true, isBattleTagFriend = true, note = f.note or "", isAFK = false, isDND = false,
+        gameAccountInfo = game }
+end
+function C_BattleNet.GetFriendAccountInfo(i)
+    local f = BNetFriends()[i]
+    return f and BNetAccountInfo(i, f) or nil
+end
+function C_BattleNet.GetAccountInfoByID(id)
+    for i, f in ipairs(BNetFriends()) do if (f.accountID or i) == id then return BNetAccountInfo(i, f) end end
+end
+function BNSendWhisper(id, msg)
+    for i, f in ipairs(BNetFriends()) do
+        if (f.accountID or i) == id then
+            if not f.isOnline then
+                host.chat(("%s is offline."):format(f.battleTag or "?"), 1, 1, 0)
+                return
+            end
+            host.chat(("To [%s]: %s"):format(f.battleTag or f.accountName or "?", msg), 0, 1, 0.96)
+            S.FireEvent("CHAT_MSG_BN_WHISPER_INFORM", msg, f.accountName or f.battleTag, "", "", "", "", 0, 0, "", 0, 0, "", id)
+            return
+        end
+    end
+    S.ReportError("BNSendWhisper: no Battle.net friend with account ID " .. tostring(id), "")
+end
+C_BattleNet.SendWhisper = BNSendWhisper
 
 -- Slash commands ------------------------------------------------------------
 SlashCmdList = {}

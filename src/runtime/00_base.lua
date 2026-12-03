@@ -200,8 +200,15 @@ bit = {
 S.now = 0   -- seconds since the session started, advanced by the host's frame loop
 function GetTime() return math.floor(S.now * 1000 + 0.5) / 1000 end
 function GetTimePreciseSec() return S.now end
-date, time, difftime = osdate, ostime, osdifftime
-function GetServerTime() return ostime() end
+-- world.client.clockOffset (seconds) shifts the game's clock, to try a use case at another hour or day.
+local function ClockOffset()
+    local w = rawget(S, "world")
+    return (w and w.client and tonumber(w.client.clockOffset)) or 0
+end
+function time(t) if t then return ostime(t) end return ostime() + ClockOffset() end
+function date(fmt, t) return osdate(fmt, t or time()) end
+difftime = osdifftime
+function GetServerTime() return time() end
 function debugprofilestart() end
 function debugprofilestop() return host.now() end
 function GetFramerate() return S.fps or 60 end

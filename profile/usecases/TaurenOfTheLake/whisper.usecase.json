@@ -1,0 +1,42 @@
+{
+  "title": "Whisper wisdom to anyone",
+  "summary": "/tol whisper <name> sends a quote to a character, a WoW friend, or a Battle.net friend by BattleTag or by the character they're playing.",
+  "addons": ["TaurenOfTheLake"],
+  "setup": {
+    "world": {
+      "base": "default",
+      "set": {
+        "friends": [
+          { "name": "Moonhoof", "connected": true },
+          { "name": "Sleepyhorn", "connected": false }
+        ],
+        "bnetFriends": [
+          { "accountID": 7, "battleTag": "Rivermane#1842", "isOnline": true, "client": "WoW", "characterName": "Brightwater", "realmName": "Forever" },
+          { "accountID": 8, "battleTag": "Stonehoof#2210", "isOnline": false },
+          { "accountID": 9, "battleTag": "Alex#1111", "isOnline": true, "client": "BSAp" },
+          { "accountID": 10, "battleTag": "Alex#2222", "isOnline": true, "client": "WoW", "characterName": "Alexstrong" }
+        ]
+      }
+    }
+  },
+  "steps": [
+    { "slash": "/tol whisper Moonhoof", "say": "/tol whisper and a name: Moonhoof, on your friends list, gets a quote." },
+    { "expect": { "chat": "To [Moonhoof]: The Tauren of the Lake speaks: \"" } },
+    { "slash": "/tol whisper Rivermane", "say": "A Battle.net friend by BattleTag (the #number is optional)..." },
+    { "expect": { "chat": "To [Rivermane#1842]: The Tauren of the Lake speaks: \"" } },
+    { "expect": { "chat": "Whispered English wisdom to Rivermane#1842 (Battle.net)." } },
+    { "slash": "/tol whisper Brightwater es", "say": "...or by the character they're playing, here in Spanish." },
+    { "expect": { "chat": "To [Rivermane#1842]: El Tauren del Lago dice: \"" } },
+    { "slash": "/tol whisper Alex", "say": "Two friends called Alex: it asks which one." },
+    { "expect": { "chat": "Several Battle.net friends are called Alex: Alex#1111, Alex#2222. Add the #number." } },
+    { "slash": "/tol whisper Alex#1111 pt", "say": "Alex#1111 is in the Battle.net app, not in WoW: a Battle.net whisper still reaches them." },
+    { "expect": { "chat": "To [Alex#1111]: O Tauren do Lago diz: \"" } },
+    { "slash": "/tol whisper Stonehoof", "say": "Offline friends are skipped." },
+    { "expect": { "chat": "Stonehoof#2210 is offline." } },
+    { "slash": "/tol whisper Sleepyhorn" },
+    { "expect": { "chat": "Sleepyhorn is offline." } },
+    { "slash": "/tol whisper Grimtotem", "say": "Any other name is whispered as a character." },
+    { "expect": { "chat": "To [Grimtotem]: The Tauren of the Lake speaks: \"" } },
+    { "expect": { "noErrors": true } }
+  ]
+}

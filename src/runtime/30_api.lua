@@ -143,7 +143,7 @@ function S.SetWorld(literal)
     local fn, err = loadstring("return " .. literal, "world")
     if not fn then error("Bad world data: " .. err) end
     local world = fn() or {}
-    for _, key in ipairs({ "player", "client", "items", "bags", "merchants", "auctions", "loot", "professions", "mail", "currencies" }) do
+    for _, key in ipairs({ "player", "client", "items", "bags", "merchants", "auctions", "loot", "professions", "mail", "currencies", "friends", "bnetFriends" }) do
         world[key] = world[key] or {}
     end
     S.world = world
