@@ -91,6 +91,8 @@ Dungeons, kills and currencies (from `run` steps and the world):
 - `world.currencies[id] = { "name", "quantity", "maxQuantity", "icon" }` backs `C_CurrencyInfo.GetCurrencyInfo` and `GetCurrencyLink`.
 - A loot preset can hold currency (`items: [{ "currency": 3469, "count": 2 }]`) and a corpse (`"npc": 9019`, or a `"source"` GUID) that `GetLootSourceInfo` returns. Looting currency adds it and fires `CURRENCY_DISPLAY_UPDATE` and `CHAT_MSG_CURRENCY`.
 - `SANDBOX.Kill(npcID, name[, spawn])` fires the combat log's `UNIT_DIED` for that NPC (GUID `Creature-0-1-0-1-<npcID>-<spawn>`, the same corpse a loot preset's `npc` points at).
+- `world.friends = [{ "name": "Moonhoof", "connected": true }]` backs `C_FriendList`; `world.bnetFriends = [{ "accountID": 7, "battleTag": "Rivermane#1842", "isOnline": true, "client": "WoW", "characterName": "Brightwater" }]` backs `BNGetNumFriends`, `C_BattleNet.GetFriendAccountInfo` and `BNSendWhisper` (shown as "To [BattleTag]: ...").
+- `world.client.clockOffset` (seconds) shifts `time()`, `date()` and `GetServerTime()`, to try a use case at another hour or weekday.
 
 ### Targets: how steps find things
 
