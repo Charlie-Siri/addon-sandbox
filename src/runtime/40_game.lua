@@ -1271,7 +1271,9 @@ function C_TradeSkillUI.CraftRecipe(recipeID, count)
         -- Like the client: the cast succeeds, then reagents leave and the product arrives.
         C_Timer.After((n - 1) * 0.5, function()
             if CraftableCount(r) < 1 then return end
-            S.FireEvent("UNIT_SPELLCAST_SUCCEEDED", "player", ("Cast-3-0-0-0-%d-%08X"):format(recipeID, math.random(0, 0x7fffffff)), tonumber(recipeID))
+            local guid = ("Cast-3-0-0-0-%d-%08X"):format(recipeID, math.random(0, 0x7fffffff))
+            S.FireEvent("UNIT_SPELLCAST_START", "player", guid, tonumber(recipeID))
+            S.FireEvent("UNIT_SPELLCAST_SUCCEEDED", "player", guid, tonumber(recipeID))
             Server(function()
                 for _, reagent in ipairs(r.reagents or {}) do S.RemoveItem(reagent.id, reagent.qty or 1) end
                 S.AddItem(r.output, math.random(r.qmin or 1, r.qmax or r.qmin or 1))
