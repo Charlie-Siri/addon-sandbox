@@ -1,6 +1,6 @@
 {
   "title": "Don't leave the Real behind",
-  "summary": "A boss dies and its Tarnished Undermine Real is still on the corpse: Real Deal shows a big alert until you loot it, and stays quiet for bosses you already looted today.",
+  "summary": "A big alert the moment a boss dies with a Real you haven't looted today, so you go back and loot it. Works without the combat log (WoW Forever doesn't give it to addons): it watches your target, nameplates, boss frames and encounters.",
   "addons": [
     "RealDeal"
   ],
@@ -19,10 +19,48 @@
           "quantity": 12,
           "maxQuantity": 165,
           "icon": 133784
+        },
+        "client.noCombatLog": true,
+        "enemies": [
+          {
+            "id": 1,
+            "name": "Emperor Dagran Thaurissan",
+            "npcID": 9019,
+            "guid": "Creature-0-1-0-1-9019-00000ABCDE",
+            "level": 62,
+            "health": 3000,
+            "healthMax": 3000,
+            "nameplate": false
+          },
+          {
+            "id": 2,
+            "name": "General Angerforge",
+            "npcID": 9033,
+            "guid": "Creature-0-1-0-1-9033-00000ABCDE",
+            "level": 62,
+            "health": 2000,
+            "healthMax": 2000,
+            "nameplate": true
+          },
+          {
+            "id": 3,
+            "name": "General Angerforge",
+            "npcID": 9033,
+            "guid": "Creature-0-1-0-1-9033-000000004D",
+            "level": 62,
+            "health": 2000,
+            "healthMax": 2000,
+            "nameplate": true
+          }
+        ],
+        "target": {
+          "name": "Emperor Dagran Thaurissan",
+          "level": 62,
+          "enemy": 1
         }
       }
     },
-    "run": "-- Two corpses: Emperor Thaurissan (2 Reals and an item) and General Angerforge (no Real for you: looted it earlier today).\nSANDBOX.world.loot = {\n    { name = \"Emperor Dagran Thaurissan\", npc = 9019, money = 4210, items = { { currency = 3469, count = 2 }, { id = 2589, count = 3 } } },\n    { name = \"General Angerforge\", npc = 9033, money = 1980, items = { { id = 2589, count = 2 } } },\n}\n"
+    "run": "-- Two corpses: Emperor Thaurissan (2 Reals and an item) and General Angerforge (no Real for you: looted it earlier today).\nSANDBOX.world.loot = {\n    { name = \"Emperor Dagran Thaurissan\", source = \"Creature-0-1-0-1-9019-00000ABCDE\", money = 4210, items = { { currency = 3469, count = 2 }, { id = 2589, count = 3 } } },\n    { name = \"General Angerforge\", source = \"Creature-0-1-0-1-9033-00000ABCDE\", money = 1980, items = { { id = 2589, count = 2 } } },\n}\n"
   },
   "steps": [
     {
@@ -35,14 +73,17 @@
       }
     },
     {
-      "say": "Emperor Thaurissan goes down.",
-      "run": "SANDBOX.Kill(9019, 'Emperor Dagran Thaurissan')"
+      "say": "You're fighting Emperor Thaurissan. He goes down.",
+      "run": "SANDBOX.Hit('player', 'enemy:1', 3000)"
     },
     {
-      "expect": {
-        "shown": {
-          "text": "LOOT YOUR 2 REALS!"
-        }
+      "wait": {
+        "for": {
+          "shown": {
+            "text": "LOOT YOUR 2 REALS!"
+          }
+        },
+        "timeout": 2
       }
     },
     {
@@ -53,7 +94,7 @@
       }
     },
     {
-      "say": "A big alert, with the raid warning sound, until the Real is picked up.",
+      "say": "The alert comes the moment he dies, with the raid warning sound, and stays until the Real is picked up.",
       "hold": 3
     },
     {
@@ -110,8 +151,8 @@
       }
     },
     {
-      "say": "General Angerforge dies. His Real was looted earlier today, before Real Deal knew.",
-      "run": "SANDBOX.Kill(9033, 'General Angerforge')"
+      "say": "General Angerforge dies (not your target: his nameplate goes away). His Real was looted earlier today, before Real Deal knew.",
+      "run": "SANDBOX.Hit('player', 'enemy:2', 2000)"
     },
     {
       "expect": {
@@ -136,7 +177,7 @@
       }
     },
     {
-      "run": "SANDBOX.Kill(9033, 'General Angerforge', 77)",
+      "run": "SANDBOX.Hit('player', 'enemy:3', 2000)",
       "say": "Same boss again (another run today): no alert."
     },
     {
@@ -155,13 +196,27 @@
       }
     },
     {
-      "slash": "/reals test",
-      "say": "/reals test shows the alert; Dismiss hides it."
+      "say": "Lord Incendius dies out of sight: the encounter ending is enough.",
+      "run": "SANDBOX.FireEvent('ENCOUNTER_END', 227, 'Lord Incendius', 1, 5, 1)"
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "Lord Incendius"
+        }
+      }
+    },
+    {
+      "expect": {
+        "lua": "(function() for _, l in ipairs(RealDealLog.lines or {}) do local v = tostring(l):match('Emperor Dagran Thaurissan died %(seen via (%a+)') if v then return v end end end)()",
+        "equals": "target"
+      }
     },
     {
       "click": {
         "frame": "RealDealAlertDismiss"
-      }
+      },
+      "say": "Dismiss hides it."
     },
     {
       "expect": {

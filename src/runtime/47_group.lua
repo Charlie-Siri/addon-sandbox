@@ -6,6 +6,8 @@
 --   enemies = { { id, name, level, health, healthMax, inCombat, nameplate = true, threat = { "player", "party1" },
 --                 dead, marker } }                                                               -> nameplateN
 --   client.addonPings = true   lets addons call C_Ping.SendMacroPing (the live client blocks it, as far as we know)
+--   client.noCombatLog = true  no COMBAT_LOG_EVENT_UNFILTERED for addons, as on WoW Forever 1.60 (StrayPing found it
+--                              missing in game); CombatLogGetCurrentEventInfo returns nothing
 -- Host helpers for use cases: SANDBOX.Hit(from, to, amount), SANDBOX.Ping(unit, kind)
 local S = SANDBOX
 local host = S.host
@@ -268,6 +270,13 @@ COMBATLOG_OBJECT_TYPE_NPC = 0x00000800
 COMBATLOG_OBJECT_TYPE_PET = 0x00001000
 
 local currentEvent = nil
+local function NoCombatLog() return S.world.client and S.world.client.noCombatLog end
+local function FireCombatLog(ev)
+    if NoCombatLog() then return end
+    currentEvent = ev
+    S.FireEvent("COMBAT_LOG_EVENT_UNFILTERED")
+    currentEvent = nil
+end
 function CombatLogGetCurrentEventInfo()
     if not currentEvent then return nil end
     return unpack(currentEvent, 1, currentEvent.n)
@@ -318,19 +327,21 @@ function S.Hit(from, to, amount, spellName)
     end
     ev[#ev + 1] = amount; ev[#ev + 1] = -1; ev[#ev + 1] = 1
     ev.n = #ev
-    currentEvent = ev
-    S.FireEvent("COMBAT_LOG_EVENT_UNFILTERED")
-    currentEvent = nil
+    FireCombatLog(ev)
+    if dst.health <= 0 and IsEnemy(dst) then dst.dead = true end
     local dtoken = TokenFor(dst)
     if dtoken then S.FireEvent("UNIT_HEALTH", dtoken) end
+    local t = S.world.target
+    if t and t.enemy ~= nil and tostring(t.enemy) == tostring(dst.id) then S.FireEvent("UNIT_HEALTH", "target") end
     if dst == S.Player() then S.FireEvent("UNIT_COMBAT", "player", "WOUND", "", amount, 1) end
     if dst.health <= 0 then
         dst.dead = IsEnemy(dst) or nil
         if IsEnemy(dst) then
             dst.inCombat = false
             local token = plateOf[dst]
-            RebuildPlates()
+            -- As in game, the token still names the unit during NAME_PLATE_UNIT_REMOVED.
             if token then S.FireEvent("NAME_PLATE_UNIT_REMOVED", token) end
+            RebuildPlates()
         end
     end
 end
@@ -340,9 +351,7 @@ function S.Kill(npcID, name, spawn)
     local guid = ("Creature-0-1-0-1-%d-%010X"):format(tonumber(npcID) or 0, tonumber(spawn) or 0xABCDE)
     local ev = { GetTime(), "UNIT_DIED", false, "", nil, 0x80000000, 0, guid, name or ("NPC " .. tostring(npcID)), 0xA48, 0 }
     ev.n = #ev
-    currentEvent = ev
-    S.FireEvent("COMBAT_LOG_EVENT_UNFILTERED")
-    currentEvent = nil
+    FireCombatLog(ev)
     return guid
 end
 
