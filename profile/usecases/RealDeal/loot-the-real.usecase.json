@@ -117,10 +117,12 @@
     },
     {
       "expect": {
-        "shown": {
-          "text": "REAL LOOTED! +2"
-        }
-      }
+        "hidden": {
+          "frame": "RealDealAlert"
+        },
+        "chat": "Looted 2 Reals from Emperor Dagran Thaurissan"
+      },
+      "say": "Picked up: the alert closes right away. Just a line in chat, no second banner."
     },
     {
       "expect": {
