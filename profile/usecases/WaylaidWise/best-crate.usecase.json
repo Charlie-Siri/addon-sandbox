@@ -6,9 +6,38 @@
   ],
   "steps": [
     {
-      "say": "Open the Auction House. Waylaid Wise opens with it and checks the crate prices.",
+      "say": "Open the Auction House. Waylaid Wise opens with it, and asks before scanning: nothing slows the AH down until you pick.",
       "world": {
         "open": "ah"
+      }
+    },
+    {
+      "wait": {
+        "for": {
+          "shown": {
+            "text": "Scan the Auction House?"
+          }
+        },
+        "timeout": 5
+      }
+    },
+    {
+      "say": "The prices are old, so a small window asks whether to scan. A full scan is offered too when the 15-minute cooldown allows it. Not now leaves the AH free right away.",
+      "at": {
+        "text": "Scan the Auction House?"
+      },
+      "hold": 2
+    },
+    {
+      "click": {
+        "text": "WaylaidWise: Check crates"
+      },
+      "say": "Check crates: a few searches for the crates and their ingredients."
+    },
+    {
+      "expect": {
+        "lua": "AHScanAskFrame:IsShown()",
+        "equals": false
       }
     },
     {

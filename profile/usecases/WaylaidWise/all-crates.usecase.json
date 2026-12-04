@@ -1328,6 +1328,21 @@
       "wait": {
         "for": {
           "shown": {
+            "text": "Scan the Auction House?"
+          }
+        },
+        "timeout": 5
+      }
+    },
+    {
+      "click": {
+        "text": "WaylaidWise: Check crates"
+      }
+    },
+    {
+      "wait": {
+        "for": {
+          "shown": {
             "text": "best now"
           }
         },

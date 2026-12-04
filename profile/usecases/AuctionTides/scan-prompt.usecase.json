@@ -1,0 +1,92 @@
+{
+  "title": "Ask before scanning the AH",
+  "summary": "Opening the Auction House no longer starts a scan. One small window asks for every addon at once: one full scan that all of them read, each addon's quick scan, or Not now.",
+  "addons": [
+    "AuctionTides",
+    "VendorPrinter",
+    "WaylaidWise"
+  ],
+  "setup": {
+    "world": {
+      "base": "default"
+    }
+  },
+  "steps": [
+    {
+      "say": "Open the Auction House with Auction Tides, Vendor Printer and Waylaid Wise installed.",
+      "world": { "open": "ah" }
+    },
+    {
+      "wait": { "for": { "shown": { "text": "Scan the Auction House?" } }, "timeout": 5 }
+    },
+    {
+      "say": "Nothing scans yet. One window asks for all three addons, with how old each one's prices are.",
+      "at": { "text": "Scan the Auction House?" },
+      "hold": 2
+    },
+    {
+      "expect": { "shown": { "text": "Full scan (every addon)", "within": "AHScanAskFrame" } },
+      "say": "One full scan, read by every addon: the server allows one every 15 minutes anyway."
+    },
+    {
+      "expect": { "shown": { "text": "AuctionTides: Quick scan", "within": "AHScanAskFrame" } }
+    },
+    {
+      "expect": { "shown": { "text": "VendorPrinter: Scan items", "within": "AHScanAskFrame" } }
+    },
+    {
+      "expect": { "shown": { "text": "WaylaidWise: Check crates", "within": "AHScanAskFrame" } },
+      "say": "Or just one addon's quick scan: no cooldown, only the items it needs."
+    },
+    {
+      "click": { "text": "Not now" },
+      "say": "Not now: the AH is free to use right away."
+    },
+    {
+      "expect": { "hidden": { "frame": "AHScanAskFrame" } }
+    },
+    {
+      "expect": { "lua": "AuctionTidesDB.fullRequested == 0 and (VendorPrinterDB.ahScanStarted or 0) == 0 and WaylaidWiseDB.scanTime == nil", "equals": true }
+    },
+    {
+      "say": "Close the AH and come back later: it asks again.",
+      "world": { "close": "ah" }
+    },
+    {
+      "world": { "open": "ah" }
+    },
+    {
+      "wait": { "for": { "shown": { "text": "Scan the Auction House?" } }, "timeout": 5 }
+    },
+    {
+      "click": { "text": "Full scan (every addon)" },
+      "say": "This time, the full scan."
+    },
+    {
+      "wait": { "for": { "chat": "Recorded prices of" }, "timeout": 15 }
+    },
+    {
+      "wait": { "for": { "chat": "Full AH scan done" }, "timeout": 15 }
+    },
+    {
+      "wait": { "for": { "chat": "Prices from the full AH scan" }, "timeout": 15 },
+      "say": "One request, and all three addons read it."
+    },
+    {
+      "expect": { "lua": "(VendorPrinterDB.ahScanStarted or 0) > 0 and WaylaidWiseDB.scanKind == 'full'", "equals": true }
+    },
+    {
+      "world": { "close": "ah" }
+    },
+    {
+      "world": { "open": "ah" },
+      "say": "Prices are fresh and the full scan is on cooldown: nothing to ask, no window."
+    },
+    {
+      "wait": 1
+    },
+    {
+      "expect": { "hidden": { "frame": "AHScanAskFrame" }, "noErrors": true }
+    }
+  ]
+}
