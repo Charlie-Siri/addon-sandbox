@@ -535,6 +535,13 @@ function UnitGUID(unit)
     return u.guid or ("Creature-0-0-0-0-%d-0000000000"):format(u.npcID or 1)
 end
 function UnitLevel(unit) local u = Unit(unit) return u and (u.level or 60) or 0 end
+-- world.player.position = { x, y, z, instanceID } in world yards (nil: the client hides it, as in instances).
+function UnitPosition(unit)
+    local u = Unit(unit)
+    local p = u and u.position
+    if type(p) ~= "table" then return nil end
+    return p.y or 0, p.x or 0, p.z or 0, p.instanceID or 1
+end
 UnitEffectiveLevel = UnitLevel
 function UnitClass(unit)
     local u = Unit(unit)

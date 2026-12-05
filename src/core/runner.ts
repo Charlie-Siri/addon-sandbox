@@ -654,6 +654,7 @@ export class Runner {
       else sb.run(`SANDBOX.RemoveAura(${lit(w.aura.remove)})`);
     } else if ('cast' in w) sb.run(`SANDBOX.CastSpell(${lit(w.cast)})`);
     else if ('hit' in w) sb.run(`SANDBOX.Hit(${lit(w.hit.from)}, ${lit(w.hit.to)}, ${Number(w.hit.amount ?? 100)}${w.hit.spell ? `, ${lit(w.hit.spell)}` : ''})`);
+    else if ('point' in w) sb.run(`SANDBOX.PointAtObject(${lit(w.point.object)}, ${w.point.entry !== undefined ? Math.floor(w.point.entry) : 'nil'})`);
     else if ('set' in w) for (const [path, value] of Object.entries(w.set)) sb.setWorldValue(path, value);
     this.result('ok');
   }

@@ -257,7 +257,7 @@
         },
         "world": {
           "type": "object",
-          "description": "One of: open, close, combat, money, give, take, buy, sell, aura, cast, hit, set"
+          "description": "One of: open, close, combat, money, give, take, buy, sell, aura, cast, hit, point, set"
         },
         "event": {
           "type": "string"

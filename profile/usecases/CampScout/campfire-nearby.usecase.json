@@ -1,0 +1,119 @@
+{
+  "title": "What does this camp have?",
+  "summary": "Hover your Campfire Nearby buff to see the camp: how big the fire is, the camp objects around it and the buff each gives. The game doesn't tell addons what stands around a fire, so the list fills in from what you point at, what your group places and, once you have sat for a minute, your Camp Benefits.",
+  "addons": [
+    "CampScout"
+  ],
+  "setup": {
+    "world": {
+      "base": "default",
+      "set": {
+        "player.zone": "Durotar",
+        "player.subZone": "Razor Hill",
+        "player.resting": false,
+        "player.position": { "x": 100, "y": 200, "instanceID": 1 },
+        "auras": [],
+        "party": [
+          { "name": "Moonhoof", "class": "DRUID", "health": 3000, "healthMax": 3000 }
+        ],
+        "spells.1283391": { "name": "Campfire Nearby", "icon": 135805, "aura": 0, "known": false,
+          "tooltip": "A campfire is nearby. Sit by it to share in the camp's benefits." },
+        "spells.1229739": { "name": "Welcoming Campfire", "icon": 135805, "aura": 60, "known": false,
+          "tooltip": "Sitting by the campfire. Camp Benefits soon." },
+        "spells.1229741": { "name": "Camp Benefits", "icon": 135805, "aura": 3600, "known": false,
+          "tooltip": "Lodestone: Melee Attack Power increased by 20.\nFaction Banner: Spirit increased by 14.\nFish Bowl: All stats increased by 8%." }
+      }
+    }
+  },
+  "steps": [
+    {
+      "say": "You walk up to a campfire somebody lit. The game gives you the Campfire Nearby buff.",
+      "world": { "aura": { "add": 1283391 } }
+    },
+    {
+      "wait": 1
+    },
+    {
+      "hover": { "frame": "BuffButton1" },
+      "say": "Hover the buff: Camp Scout adds what it knows about this camp. Nothing yet.",
+      "hold": 3
+    },
+    {
+      "expect": { "tooltip": ["Campfire Nearby", "Camp Scout", "Campfire (point at it for its size)", "Point at the objects around the fire"] }
+    },
+    {
+      "say": "Point at the fire: it's an Expert Campfire, room for 10 camp objects.",
+      "world": { "point": { "object": "Expert Campfire", "entry": 650137 } }
+    },
+    {
+      "expect": { "tooltip": ["Camp Scout: holds 10 camp objects"] }
+    },
+    {
+      "say": "Point at the objects around it. Each tooltip says what it gives when you sit, and Camp Scout notes it for this camp.",
+      "world": { "point": { "object": "Lodestone", "entry": 651956 } }
+    },
+    {
+      "expect": { "tooltip": ["Camp Scout: Melee attack power (when you sit by the fire)"] }
+    },
+    {
+      "world": { "point": { "object": "Loom", "entry": 612142 } }
+    },
+    {
+      "expect": { "tooltip": ["Camp Scout: Spirit + Loom"] }
+    },
+    {
+      "say": "Moonhoof puts down a Fish Bowl. Camp Scout sees your group's place spells.",
+      "event": "UNIT_SPELLCAST_SUCCEEDED",
+      "args": "\"party1\", \"Cast-3-0-0-0-1307245-000000000A\", 1307245"
+    },
+    {
+      "hover": { "frame": "BuffButton1" },
+      "say": "Hover the buff again: the fire, the 3 objects at this camp and what each gives.",
+      "hold": 4
+    },
+    {
+      "expect": { "tooltip": ["Expert Campfire: holds 10 camp objects", "At this camp (3 of 10)", "Lodestone: Melee attack power", "Loom: Spirit + Loom", "Fish Bowl: +8% all stats", "placed by Moonhoof", "pointed at", "Sit by the fire for 1 minute"] }
+    },
+    {
+      "say": "Sit by the fire: the game starts a one-minute timer.",
+      "world": { "aura": { "add": 1229739, "remaining": 60 } }
+    },
+    {
+      "hover": { "frame": "BuffButton1" }
+    },
+    {
+      "expect": { "tooltip": ["Sitting: this camp's buffs in"] }
+    },
+    {
+      "wait": 60
+    },
+    {
+      "world": { "aura": { "remove": 1229739 } }
+    },
+    {
+      "say": "A minute later you get Camp Benefits, with the buff of every object at this camp.",
+      "world": { "aura": { "add": 1229741 } }
+    },
+    {
+      "wait": 1
+    },
+    {
+      "world": { "set": { "player.position": { "x": 130, "y": 200, "instanceID": 1 } } }
+    },
+    {
+      "hover": { "frame": "BuffButton1" },
+      "say": "Now the tooltip has your Camp Benefits from this camp, word for word, and how far the fire is.",
+      "hold": 4
+    },
+    {
+      "expect": { "tooltip": ["about 30 yd away", "Your Camp Benefits from here", "Lodestone: Melee Attack Power increased by 20", "Faction Banner: Spirit increased by 14", "Fish Bowl: All stats increased by 8%"] }
+    },
+    {
+      "slash": "/scout",
+      "say": "/scout prints the same in chat."
+    },
+    {
+      "expect": { "chat": "At this camp (3 of 10)", "noErrors": true }
+    }
+  ]
+}

@@ -485,3 +485,145 @@ for _, name in ipairs({ "SecureActionButtonTemplate", "InsecureActionButtonTempl
         s.mouse = true
     end)
 end
+
+---------------------------------------------------------------------------
+-- Buff tooltips, the player's buff frame, and things in the world you point at
+---------------------------------------------------------------------------
+-- spells[id].tooltip = "line 1\nline 2": the buff's description, shown under its name when you hover it.
+local TooltipMethods = S.Classes.GameTooltip.methods
+
+local function Left(seconds)
+    seconds = math.max(0, math.floor(seconds + 0.5))
+    if seconds >= 3600 then return ("%d hr"):format(math.ceil(seconds / 3600)) end
+    if seconds >= 60 then return ("%d min"):format(math.ceil(seconds / 60)) end
+    return ("%d sec"):format(seconds)
+end
+
+local function AuraByInstance(instance)
+    for i, a in ipairs(auras) do if a.instance == instance then return a, i end end
+end
+
+local function AuraTooltipData(a, getterName, getterArgs)
+    local r = SpellRec(a.spellId)
+    local lines = { { leftText = a.name } }
+    if r and r.tooltip then
+        for part in tostring(r.tooltip):gmatch("[^\n]+") do lines[#lines + 1] = { leftText = part } end
+    end
+    if a.expires > 0 then lines[#lines + 1] = { leftText = Left(a.expires - S.now) .. " remaining" } end
+    return { type = Enum.TooltipDataType.UnitAura, id = a.spellId, lines = lines,
+        getterName = getterName, getterArgs = getterArgs }
+end
+
+local function FillAuraTooltip(tt, a, getterName, getterArgs)
+    if not a then return end
+    local data = AuraTooltipData(a, getterName, getterArgs)
+    tt:ClearLines()
+    for i, line in ipairs(data.lines) do
+        if i == 1 then tt:AddLine(line.leftText, 1, 1, 1)
+        else tt:AddLine(line.leftText, 1, 0.82, 0, true) end
+    end
+    W[tt].primaryInfo = { tooltipData = data, getterName = getterName, getterArgs = getterArgs }
+    S.TooltipPost(tt, Enum.TooltipDataType.UnitAura, data)
+    tt:Show()
+end
+
+function TooltipMethods:SetUnitBuffByAuraInstanceID(unit, instance, filter)
+    if not IsPlayer(unit) then return end
+    FillAuraTooltip(self, (AuraByInstance(instance)), "GetUnitBuffByAuraInstanceID", { unit or "player", instance, filter })
+end
+function TooltipMethods:SetUnitAuraByAuraInstanceID(unit, instance, filter)
+    TooltipMethods.SetUnitBuffByAuraInstanceID(self, unit, instance, filter)
+end
+function TooltipMethods:SetUnitAura(unit, index, filter)
+    if not IsPlayer(unit) or not Helpful(filter) then return end
+    FillAuraTooltip(self, auras[tonumber(index) or 0], "GetUnitAura", { unit or "player", index, filter })
+end
+function TooltipMethods:SetUnitBuff(unit, index, filter) TooltipMethods.SetUnitAura(self, unit, index, filter) end
+function TooltipMethods:GetPrimaryTooltipInfo() return W[self].primaryInfo end
+
+C_TooltipInfo = C_TooltipInfo or {}
+function C_TooltipInfo.GetUnitBuffByAuraInstanceID(unit, instance, filter)
+    if not IsPlayer(unit) then return nil end
+    local a = AuraByInstance(instance)
+    return a and AuraTooltipData(a, "GetUnitBuffByAuraInstanceID", { unit, instance, filter }) or nil
+end
+C_TooltipInfo.GetUnitAuraByAuraInstanceID = C_TooltipInfo.GetUnitBuffByAuraInstanceID
+function C_TooltipInfo.GetUnitAura(unit, index, filter)
+    if not IsPlayer(unit) or not Helpful(filter) then return nil end
+    local a = auras[tonumber(index) or 0]
+    return a and AuraTooltipData(a, "GetUnitAura", { unit, index, filter }) or nil
+end
+C_TooltipInfo.GetUnitBuff = C_TooltipInfo.GetUnitAura
+
+-- The player's buffs at the top right, like Blizzard's BuffFrame: BuffButton1, BuffButton2, ... in aura order.
+-- Hovering one shows its tooltip through GameTooltip:SetUnitBuffByAuraInstanceID, so tooltip hooks run.
+BuffFrame = CreateFrame("Frame", "BuffFrame", UIParent)
+BuffFrame:SetSize(400, 50)
+BuffFrame:SetPoint("TOPRIGHT", UIParent, "TOPRIGHT", -16, -12)
+BuffFrame.buttons = {}
+local function BuffButton(i)
+    local b = BuffFrame.buttons[i]
+    if b then return b end
+    b = CreateFrame("Button", "BuffButton" .. i, BuffFrame)
+    b:SetSize(30, 30)
+    b:SetPoint("TOPRIGHT", BuffFrame, "TOPRIGHT", -(i - 1) * 34, 0)
+    b.Icon = b:CreateTexture(nil, "ARTWORK")
+    b.Icon:SetAllPoints()
+    b.Duration = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    b.Duration:SetPoint("TOP", b, "BOTTOM", 0, -1)
+    b:EnableMouse(true)
+    b:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
+        GameTooltip:SetUnitBuffByAuraInstanceID("player", self.auraInstanceID, "HELPFUL")
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    BuffFrame.buttons[i] = b
+    return b
+end
+local function ShortLeft(seconds)
+    seconds = math.max(0, math.floor(seconds))
+    if seconds >= 3600 then return ("%d h"):format(math.ceil(seconds / 3600)) end
+    if seconds >= 60 then return ("%d m"):format(math.ceil(seconds / 60)) end
+    return ("%d s"):format(seconds)
+end
+local function RefreshBuffFrame()
+    for i, a in ipairs(auras) do
+        local b = BuffButton(i)
+        b.auraInstanceID = a.instance
+        b.Icon:SetTexture(a.icon)
+        b.Duration:SetText(a.expires > 0 and ShortLeft(a.expires - S.now) or "")
+        b:Show()
+        -- Like Blizzard's buff buttons: the tooltip of the buff under the mouse keeps itself up to date.
+        if GameTooltip:IsShown() and GameTooltip:GetOwner() == b then
+            GameTooltip:SetUnitBuffByAuraInstanceID("player", a.instance, "HELPFUL")
+        end
+    end
+    for i = #auras + 1, #BuffFrame.buttons do BuffFrame.buttons[i]:Hide() end
+end
+BuffFrame:RegisterEvent("UNIT_AURA")
+BuffFrame:RegisterEvent("PLAYER_ENTERING_WORLD")
+BuffFrame:SetScript("OnEvent", RefreshBuffFrame)
+local lastBuffRefresh = -1
+S.tickHooks[#S.tickHooks + 1] = function()
+    if math.floor(S.now) ~= lastBuffRefresh then
+        lastBuffRefresh = math.floor(S.now)
+        RefreshBuffFrame()
+    end
+end
+
+-- Pointing the mouse at a game object in the world (a chest, a campfire, a camp object): GameTooltip shows its
+-- name and the Object tooltip hooks run with its GUID ("GameObject-0-1-0-1-<entry>-<spawn>").
+-- The cursor leaves the UI for the world first, so the frame it was over gets OnLeave (and a later hover, OnEnter).
+function S.PointAtObject(name, entry)
+    S.SetHover(nil)
+    S.cursorX, S.cursorY = -1, -1
+    local tt = GameTooltip
+    GameTooltip_SetDefaultAnchor(tt, UIParent)
+    tt:ClearLines()
+    tt:AddLine(tostring(name), 1, 1, 1)
+    local guid = entry and ("GameObject-0-1-0-1-%d-0000000001"):format(tonumber(entry)) or nil
+    local data = { type = Enum.TooltipDataType.Object, guid = guid, lines = { { leftText = tostring(name) } } }
+    W[tt].primaryInfo = { tooltipData = data }
+    S.TooltipPost(tt, Enum.TooltipDataType.Object, data)
+    tt:Show()
+end

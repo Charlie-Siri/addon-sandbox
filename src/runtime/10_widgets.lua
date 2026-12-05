@@ -2034,6 +2034,8 @@ local function SetHover(obj)
     end
 end
 
+S.SetHover = SetHover
+
 local function SliderValueAt(s, x, y)
     local r = Resolve(s.obj)
     if not r then return s.value end

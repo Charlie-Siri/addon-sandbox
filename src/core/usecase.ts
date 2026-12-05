@@ -30,6 +30,7 @@ export type WorldAction =
   | { aura: { add?: number | string; remove?: number | string; remaining?: number } }
   | { cast: number | string }
   | { hit: { from: string; to: string; amount?: number; spell?: string } }
+  | { point: { object: string; entry?: number } }
   | { set: Record<string, unknown> };
 
 export interface Step {
@@ -130,8 +131,8 @@ function validateAssertion(a: unknown, where: string, errors: string[]) {
 
 function validateWorld(w: unknown, where: string, errors: string[]) {
   if (!isObj(w)) { errors.push(`${where}: must be an object like {"open":"ah"}`); return; }
-  const kinds = ['open', 'close', 'combat', 'money', 'give', 'take', 'buy', 'sell', 'aura', 'cast', 'hit', 'set'].filter((k) => w[k] !== undefined);
-  if (kinds.length !== 1) { errors.push(`${where}: needs exactly one of open, close, combat, money, give, take, buy, sell, aura, cast, hit, set (got ${kinds.join(', ') || 'none'})`); return; }
+  const kinds = ['open', 'close', 'combat', 'money', 'give', 'take', 'buy', 'sell', 'aura', 'cast', 'hit', 'point', 'set'].filter((k) => w[k] !== undefined);
+  if (kinds.length !== 1) { errors.push(`${where}: needs exactly one of open, close, combat, money, give, take, buy, sell, aura, cast, hit, point, set (got ${kinds.join(', ') || 'none'})`); return; }
   const k = kinds[0];
   const v = w[k];
   if (k === 'open' || k === 'close') {
@@ -144,6 +145,7 @@ function validateWorld(w: unknown, where: string, errors: string[]) {
   else if (k === 'aura') { if (!isObj(v) || (v.add === undefined && v.remove === undefined)) errors.push(`${where}.aura: {"add": spellID, "remaining": seconds} or {"remove": spellID}`); }
   else if (k === 'cast') { if (!isNum(v) && typeof v !== 'string') errors.push(`${where}.cast: a spell ID or name`); }
   else if (k === 'hit') { if (!isObj(v) || typeof v.from !== 'string' || typeof v.to !== 'string') errors.push(`${where}.hit: {"from": "party1", "to": "enemy:2", "amount": 300} (units: player, party1-4, enemy:<id>)`); }
+  else if (k === 'point') { if (!isObj(v) || typeof v.object !== 'string' || (v.entry !== undefined && !isNum(v.entry))) errors.push(`${where}.point: {"object": "Fish Bowl", "entry": 651954} (a game object's name and its entry ID)`); }
   else if (k === 'set') { if (!isObj(v)) errors.push(`${where}.set: {"player.level": 30, ...} (dotted world paths)`); }
 }
 
@@ -257,6 +259,7 @@ export function describeWorld(w: WorldAction): string {
   if ('aura' in w) return w.aura.add !== undefined ? `add buff ${w.aura.add}${w.aura.remaining ? ` (${w.aura.remaining} s left)` : ''}` : `remove buff ${w.aura.remove}`;
   if ('cast' in w) return `cast ${w.cast}`;
   if ('hit' in w) return `${w.hit.from} hits ${w.hit.to}${w.hit.amount ? ` for ${w.hit.amount}` : ''}`;
+  if ('point' in w) return `point at ${w.point.object}`;
   return `set ${Object.keys(w.set).join(', ')}`;
 }
 
@@ -335,7 +338,7 @@ export function useCaseSchema() {
           drag: { $ref: '#/$defs/target' },
           to: { oneOf: [{ $ref: '#/$defs/target' }, { type: 'object', additionalProperties: false, properties: { dx: { type: 'number' }, dy: { type: 'number' } } }] },
           type: { type: 'string' }, key: { type: 'string' }, scroll: { $ref: '#/$defs/target' }, delta: { type: 'integer' },
-          world: { type: 'object', description: 'One of: open, close, combat, money, give, take, buy, sell, aura, cast, hit, set' },
+          world: { type: 'object', description: 'One of: open, close, combat, money, give, take, buy, sell, aura, cast, hit, point, set' },
           event: { type: 'string' }, args: { type: 'string' },
           wait: { oneOf: [{ type: 'number' }, { type: 'object', required: ['for'], additionalProperties: false, properties: { for: { $ref: '#/$defs/assertion' }, timeout: { type: 'number' } } }] },
           run: { type: 'string' }, expect: { $ref: '#/$defs/assertion' },
