@@ -1,0 +1,146 @@
+{
+  "title": "Addon buttons under the AH window",
+  "summary": "Auction Tides, Farm Folio, Waylaid Wise and Vendor Printer don't pop their windows open at the AH any more: each has a button in one row under the AH window, lined up right to left, and a click opens its window.",
+  "addons": [
+    "AuctionTides",
+    "FarmFolio",
+    "WaylaidWise",
+    "VendorPrinter"
+  ],
+  "setup": {
+    "world": {
+      "base": "default",
+      "set": {
+        "professions": {
+          "Herbalism": {
+            "skillLineID": 182,
+            "skillLevel": 240,
+            "maxSkillLevel": 300,
+            "recipes": {}
+          }
+        }
+      }
+    },
+    "savedVariables": {
+      "AuctionTides": {
+        "account": "fixtures/ahbuttons.AuctionTides.account.lua"
+      },
+      "WaylaidWise": {
+        "account": "fixtures/ahbuttons.WaylaidWise.account.lua"
+      }
+    }
+  },
+  "steps": [
+    {
+      "run": "if VendorPrinterDB and VendorPrinterDB.settings then VendorPrinterDB.settings.scanOnOpen = 'off' end"
+    },
+    {
+      "world": {
+        "open": "ah"
+      },
+      "say": "At the AH, no addon window opens by itself: there's a row of buttons under the AH window."
+    },
+    {
+      "wait": 1
+    },
+    {
+      "expect": {
+        "hidden": {
+          "frame": "AuctionTidesFrame"
+        }
+      }
+    },
+    {
+      "expect": {
+        "lua": "not (WaylaidWiseFrame and WaylaidWiseFrame:IsShown())"
+      }
+    },
+    {
+      "expect": {
+        "lua": "AuctionTidesDB.settings.autoOpen == false and WaylaidWiseDB.settings.autoOpen == false"
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "frame": "AHButtonRowAuctionTides"
+        }
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "frame": "AHButtonRowFarmFolio"
+        }
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "frame": "AHButtonRowWaylaidWise"
+        }
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "frame": "AHButtonRowVendorPrinter"
+        }
+      }
+    },
+    {
+      "expect": {
+        "lua": "(function() local order = { 'AuctionTides', 'FarmFolio', 'WaylaidWise', 'VendorPrinter' } local right = AuctionHouseFrame:GetRight() + 1 for _, key in ipairs(order) do local b = _G['AHButtonRow' .. key] if b:GetRight() > right or b:GetTop() > AuctionHouseFrame:GetBottom() then return false end right = b:GetLeft() end return true end)()"
+      }
+    },
+    {
+      "click": {
+        "frame": "AHButtonRowAuctionTides"
+      },
+      "say": "Each button opens its addon's window."
+    },
+    {
+      "expect": {
+        "shown": {
+          "frame": "AuctionTidesFrame"
+        }
+      }
+    },
+    {
+      "run": "AuctionTidesFrame:Hide()"
+    },
+    {
+      "click": {
+        "frame": "AHButtonRowWaylaidWise"
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "frame": "WaylaidWiseFrame"
+        }
+      }
+    },
+    {
+      "run": "WaylaidWiseFrame:Hide()"
+    },
+    {
+      "click": {
+        "frame": "AHButtonRowVendorPrinter"
+      },
+      "say": "Vendor Printer has one too, instead of typing /vp."
+    },
+    {
+      "expect": {
+        "shown": {
+          "frame": "VendorPrinterFrame"
+        }
+      }
+    },
+    {
+      "expect": {
+        "noErrors": true
+      }
+    }
+  ]
+}

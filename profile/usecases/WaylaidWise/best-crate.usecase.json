@@ -12,6 +12,12 @@
       }
     },
     {
+      "click": {
+        "frame": "AHButtonRowWaylaidWise"
+      },
+      "say": "The Waylaid Wise button under the AH window opens it."
+    },
+    {
       "wait": {
         "for": {
           "shown": {

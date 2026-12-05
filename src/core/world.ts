@@ -2,13 +2,16 @@
 // The dev panel edits it; it persists as profile/world.json.
 export interface WorldItem { name: string; quality?: number; sellPrice?: number; icon?: number; stack?: number; classID?: number; reagent?: boolean }
 export interface World {
-  client: { version: string; build: string; interface: number; locale: string; itemsCached?: boolean; itemLoadDelay?: number; autoLoot?: boolean; ahNoThrottle?: boolean };
+  client: { version: string; build: string; interface: number; locale: string; itemsCached?: boolean; itemLoadDelay?: number; autoLoot?: boolean; ahNoThrottle?: boolean;
+    depositRates?: [number, number, number] };   // AH deposit per duration (12/24/48 h) as a share of the vendor price
   player: { name: string; realm: string; class: string; race: string; faction: string; level: number; money: number; zone: string; subZone: string; inCombat: boolean; guid?: string };
   target?: { name: string; level: number } | null;
   items: Record<string, WorldItem>;
   bags: Record<string, { size: number; slots: Record<string, { id: number; count: number }> }>;
   merchants: { name: string; zone?: string; items: { id: number; price: number; stack?: number; available?: number }[] }[];
   auctions: Record<string, [number, number][]>;   // itemID -> [unitPrice, quantity][]
+  // Your own auctions (the AH's Auctions tab, C_AuctionHouse.GetOwnedAuctionInfo); unitPrice is the buyout shown per unit.
+  ownedAuctions?: { item: number; quantity?: number; unitPrice?: number; bid?: number; sold?: boolean; timeLeft?: number }[];
   loot: { name: string; money?: number; items: { id: number; count?: number }[] }[];
   mail?: { sender: string; subject: string; money?: number; items?: { id: number; count?: number }[];
     invoice?: { type: string; item: string; buyer?: string; bid: number; buyout?: number; deposit?: number; consignment?: number; count?: number } }[];

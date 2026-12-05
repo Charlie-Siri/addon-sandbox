@@ -124,8 +124,25 @@ function C_Item.IsCosmeticItem() return false end
 function C_Item.IsBound() return false end
 function C_Item.GetStackCount() return 1 end
 function C_Item.GetItemID() return nil end
-function C_Item.DoesItemExist() return false end
+function C_Item.DoesItemExist(loc)
+    return type(loc) == "table" and loc.GetBagAndSlot and C_Container.GetContainerItemID(loc:GetBagAndSlot()) ~= nil or false
+end
 function C_Item.IsItemInRange() return true end
+
+-- ItemLocation (ObjectAPI/ItemLocation.lua): an item in your bags.
+ItemLocationMixin = {}
+ItemLocation = {}
+function ItemLocation:CreateFromBagAndSlot(bag, slot)
+    local loc = CreateFromMixins(ItemLocationMixin)
+    loc.bagID, loc.slotIndex = bag, slot
+    return loc
+end
+function ItemLocation:CreateEmpty() return CreateFromMixins(ItemLocationMixin) end
+function ItemLocationMixin:GetBagAndSlot() return self.bagID, self.slotIndex end
+function ItemLocationMixin:IsBagAndSlot() return self.bagID ~= nil and self.slotIndex ~= nil end
+function ItemLocationMixin:IsEquipmentSlot() return false end
+function ItemLocationMixin:IsValid() return self:IsBagAndSlot() end
+function ItemLocationMixin:HasAnyLocation() return self:IsBagAndSlot() end
 
 -- Item / ItemMixin (ObjectAPI/Item.lua)
 ItemMixin = {}
@@ -321,7 +338,7 @@ end
 ---------------------------------------------------------------------------
 local Tooltip = S.Classes.GameTooltip.methods
 
-local function SetTooltipItem(tt, id, extra)
+local function SetTooltipItem(tt, id, extra, getterName, getterArgs)
     local r = ItemRec(id)
     if not r then return end
     local s = State(tt)
@@ -334,8 +351,10 @@ local function SetTooltipItem(tt, id, extra)
         tt:AddDoubleLine("Sell Price:", GetMoneyString(r.sellPrice), 1, 1, 1, 1, 1, 1)
     end
     s.item = r.id
-    S.TooltipPost(tt, Enum.TooltipDataType.Item, { type = Enum.TooltipDataType.Item, id = r.id, hyperlink = ItemLink(r),
-        lines = {} })
+    local data = { type = Enum.TooltipDataType.Item, id = r.id, hyperlink = ItemLink(r), lines = {} }
+    -- Like the client: GetPrimaryTooltipInfo says what filled the tooltip ("GetBagItem", {bag, slot}).
+    s.primaryInfo = { tooltipData = data, getterName = getterName, getterArgs = getterArgs }
+    S.TooltipPost(tt, Enum.TooltipDataType.Item, data)
     tt:Show()
     return true
 end
@@ -350,7 +369,15 @@ end
 function Tooltip:SetItemKey(itemID) return SetTooltipItem(self, itemID) end
 function Tooltip:SetBagItem(bag, slot)
     local id = C_Container.GetContainerItemID(bag, slot)
-    if id then return SetTooltipItem(self, id) end
+    if id then return SetTooltipItem(self, id, nil, "GetBagItem", { bag, slot }) end
+end
+-- Like GameTooltipDataMixin:RefreshData: fills the tooltip again from what filled it (bag items so far).
+function Tooltip:RefreshData()
+    local info = State(self).primaryInfo
+    if info and info.getterName == "GetBagItem" and info.getterArgs then
+        self:SetBagItem(info.getterArgs[1], info.getterArgs[2])
+        self:Show()
+    end
 end
 function Tooltip:SetMerchantItem(index)
     local m = S.openMerchant
@@ -951,7 +978,7 @@ end
 function C_AuctionHouse.HasFullItemSearchResults() return true end
 function C_AuctionHouse.RequestMoreItemSearchResults() return false end
 function C_AuctionHouse.GetAuctionHouseItemListingNumItemResults() return 0 end
-for _, name in ipairs({ "PostItem", "PostCommodity", "CancelAuction", "QueryOwnedAuctions", "QueryBids" }) do
+for _, name in ipairs({ "PostItem", "PostCommodity", "CancelAuction", "QueryBids" }) do
     C_AuctionHouse[name] = S.Stub("C_AuctionHouse." .. name)
 end
 -- Buying: removes the cheapest listings first. Returns the total price, or nil if not enough is listed.
@@ -1040,11 +1067,50 @@ function S.BuyFromAH(itemID, quantity)
     end
 end
 
-function C_AuctionHouse.GetNumOwnedAuctions() return 0 end
-function C_AuctionHouse.GetOwnedAuctionInfo() return nil end
+-- Your auctions (world.ownedAuctions: [{item, quantity, unitPrice, bid, sold}]), shaped like OwnedAuctionInfo.
+-- buyoutAmount is the price the Auctions tab shows: per unit for commodities.
+Enum.AuctionStatus = Enum.AuctionStatus or { Active = 0, Sold = 1 }
+local function OwnedList() return S.world.ownedAuctions or {} end
+function C_AuctionHouse.GetNumOwnedAuctions() return #OwnedList() end
+function C_AuctionHouse.GetOwnedAuctionInfo(index)
+    local o = OwnedList()[index]
+    if not o then return nil end
+    local r = ItemRec(o.item)
+    return { auctionID = 5000 + index, itemKey = C_AuctionHouse.MakeItemKey(o.item), itemLink = r and ItemLink(r),
+        status = o.sold and Enum.AuctionStatus.Sold or Enum.AuctionStatus.Active, quantity = o.quantity or 1,
+        timeLeftSeconds = o.sold and 0 or (o.timeLeft or 86400), timeLeft = 2, bidAmount = o.bid, buyoutAmount = o.unitPrice }
+end
+function C_AuctionHouse.GetOwnedAuctions()
+    local out = {}
+    for i = 1, #OwnedList() do out[i] = C_AuctionHouse.GetOwnedAuctionInfo(i) end
+    return out
+end
+function C_AuctionHouse.HasFullOwnedAuctionResults() return true end
+function C_AuctionHouse.QueryOwnedAuctions()
+    if not S.ahOpen then return end
+    C_Timer.After(0.1, function() S.FireEvent("OWNED_AUCTIONS_UPDATED") end)
+end
 function C_AuctionHouse.GetCancelCost() return 0 end
-function C_AuctionHouse.CalculateCommodityDeposit() return 0 end
-function C_AuctionHouse.CalculateItemDeposit() return 0 end
+
+-- Deposits: a share of the vendor price per duration (1 = 12 h, 2 = 24 h, 3 = 48 h), like retail's 15/30/60%;
+-- world.client.depositRates overrides. Only answered at the AH (nil elsewhere).
+local function Deposit(id, duration, quantity)
+    local r = id and ItemRec(id)
+    if not (S.ahOpen and r) then return nil end
+    local rates = S.world.client.depositRates or { 0.15, 0.30, 0.60 }
+    local rate = rates[duration]
+    if not rate then return nil end
+    return math.max(100, math.floor((r.sellPrice or 0) * (quantity or 1) * rate))
+end
+function C_AuctionHouse.CalculateCommodityDeposit(itemID, duration, quantity) return Deposit(itemID, duration, quantity) end
+function C_AuctionHouse.CalculateItemDeposit(item, duration, quantity)
+    local id
+    if type(item) == "table" then
+        if item.GetItemID then id = item:GetItemID()
+        elseif item.GetBagAndSlot then id = C_Container.GetContainerItemID(item:GetBagAndSlot()) end
+    end
+    return Deposit(id, duration, quantity)
+end
 
 local ah = Panel("AuctionHouseFrame", "Auction House", 640, 440, function() C_AuctionHouse.CloseAuctionHouse() end)
 ah.summary = ah:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
@@ -1075,10 +1141,123 @@ local function UpdateAHSummary()
     if #cheapest > 16 then lines[#lines + 1] = ("|cff888888... and %d more|r"):format(#cheapest - 16) end
     ah.list:SetText(table.concat(lines, "\n"))
 end
+
+-- The Auctions tab, shaped like Blizzard_AuctionHouseUI's: AuctionHouseFrame.AuctionsFrame.AllAuctionsList.ScrollBox,
+-- whose rows carry rowData (GetOwnedAuctionInfo) and the All Auctions table cells: item (Text, Prefix), bid, buyout
+-- (MoneyDisplay) and time left.
+local AUCTION_ROWS = 14
+local auctions = CreateFrame("Frame", nil, ah)
+auctions:SetPoint("TOPLEFT", 20, -64)
+auctions:SetPoint("BOTTOMRIGHT", -20, 40)
+auctions:Hide()
+ah.AuctionsFrame = auctions
+local allList = CreateFrame("Frame", nil, auctions)
+allList:SetAllPoints()
+auctions.AllAuctionsList = allList
+local header = CreateFrame("Frame", nil, allList)
+header:SetPoint("TOPLEFT")
+header:SetPoint("TOPRIGHT")
+header:SetHeight(20)
+allList.HeaderContainer = header
+local COLUMNS = { { "Name", 0 }, { "Bid", 146 }, { "Buyout", 146 }, { "Time", 50 } }
+local scrollBox = CreateFrame("Frame", nil, allList)
+scrollBox:SetPoint("TOPLEFT", 0, -22)
+scrollBox:SetPoint("BOTTOMRIGHT")
+allList.ScrollBox = scrollBox
+local auctionRows = {}
+local function Cells(row)
+    local width = 600
+    local x = width
+    local cells = {}
+    for i = #COLUMNS, 2, -1 do
+        local c = CreateFrame("Frame", nil, row)
+        c:SetSize(COLUMNS[i][2], 20)
+        x = x - COLUMNS[i][2]
+        c:SetPoint("LEFT", row, "LEFT", x, 0)
+        c.MoneyDisplay = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        c.MoneyDisplay:SetPoint("RIGHT", -4, 0)
+        cells[i] = c
+    end
+    local item = CreateFrame("Frame", nil, row)
+    item:SetPoint("LEFT")
+    item:SetSize(x, 20)
+    item.Prefix = item:CreateFontString(nil, "OVERLAY", "GameFontRedSmall")
+    item.Prefix:SetPoint("LEFT")
+    item.Prefix:SetText("Sold")
+    item.Text = item:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    item.Text:SetPoint("LEFT", 34, 0)
+    item.Text:SetJustifyH("LEFT")
+    cells[1] = item
+    row.cells = cells
+end
+for i = 1, AUCTION_ROWS do
+    local row = CreateFrame("Button", nil, scrollBox)
+    row:SetSize(600, 20)
+    row:SetPoint("TOPLEFT", 0, -(i - 1) * 22)
+    Cells(row)
+    row:Hide()
+    auctionRows[i] = row
+end
+for i, col in ipairs(COLUMNS) do
+    local fs = header:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local cell = auctionRows[1].cells[i]
+    fs:SetPoint("LEFT", cell, "LEFT", i == 1 and 4 or 0, 0)
+    fs:SetPoint("TOP", header, "TOP", 0, -4)
+    fs:SetText(col[1])
+end
+-- Like ScrollBoxListMixin:ForEachFrame: each row on screen with its element data (here the row's index).
+function scrollBox:ForEachFrame(fn)
+    for i, row in ipairs(auctionRows) do
+        if row:IsShown() then fn(row, i) end
+    end
+end
+function scrollBox:GetFrames()
+    local out = {}
+    self:ForEachFrame(function(row) out[#out + 1] = row end)
+    return out
+end
+local function UpdateAuctions()
+    for i, row in ipairs(auctionRows) do
+        local info = C_AuctionHouse.GetOwnedAuctionInfo(i)
+        row.rowData = info
+        if info then
+            local r = ItemRec(info.itemKey.itemID)
+            local item, bid, buyout, left = row.cells[1], row.cells[2], row.cells[3], row.cells[4]
+            local sold = info.status == Enum.AuctionStatus.Sold
+            item.Prefix:SetShown(sold)
+            item.Text:SetPoint("LEFT", sold and 34 or 4, 0)
+            item.Text:SetText((r and ItemLink(r) or "?") .. (info.quantity > 1 and (" |cffffffffx" .. info.quantity .. "|r") or ""))
+            bid.MoneyDisplay:SetText(info.bidAmount and GetMoneyString(info.bidAmount) or "")
+            buyout.MoneyDisplay:SetText(info.buyoutAmount and GetMoneyString(info.buyoutAmount) or "")
+            left.MoneyDisplay:SetText(sold and "" or "24h")
+            row:Show()
+        else
+            row:Hide()
+        end
+    end
+end
+auctions:SetScript("OnShow", function() C_AuctionHouse.QueryOwnedAuctions() end)
+auctions:RegisterEvent("OWNED_AUCTIONS_UPDATED")
+auctions:SetScript("OnEvent", UpdateAuctions)
+
+-- Tabs, named like the client's.
+local function DisplayMode(mode)
+    auctions:SetShown(mode == "auctions")
+    ah.summary:SetShown(mode ~= "auctions")
+    ah.list:SetShown(mode ~= "auctions")
+end
+for i, tab in ipairs({ { "Buy", "BuyTab", "buy" }, { "Auctions", "AuctionsTab", "auctions" } }) do
+    local b = CreateFrame("Button", "AuctionHouseFrame" .. tab[2], ah, "UIPanelButtonTemplate")
+    b:SetSize(90, 22)
+    b:SetPoint("BOTTOMLEFT", 20 + (i - 1) * 96, 12)
+    b:SetText(tab[1])
+    b:SetScript("OnClick", function() DisplayMode(tab[3]) end)
+end
+
 ah:RegisterEvent("AUCTION_HOUSE_SHOW")
 ah:RegisterEvent("AUCTION_HOUSE_CLOSED")
 ah:SetScript("OnEvent", function(self, event)
-    if event == "AUCTION_HOUSE_SHOW" then UpdateAHSummary(); ShowUIPanel(self) else HideUIPanel(self) end
+    if event == "AUCTION_HOUSE_SHOW" then UpdateAHSummary(); DisplayMode("buy"); ShowUIPanel(self) else HideUIPanel(self) end
 end)
 
 function S.OpenAH()

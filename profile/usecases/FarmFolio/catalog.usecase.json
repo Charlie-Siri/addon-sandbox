@@ -306,14 +306,14 @@
     {
       "expect": {
         "shown": {
-          "frame": "FarmFolioButtonAuctionHouseFrame"
+          "frame": "AHButtonRowFarmFolio"
         }
       },
       "say": "A Farm Folio button sits under the AH (and the professions window)."
     },
     {
       "click": {
-        "frame": "FarmFolioButtonAuctionHouseFrame"
+        "frame": "AHButtonRowFarmFolio"
       }
     },
     {

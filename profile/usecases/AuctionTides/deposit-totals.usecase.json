@@ -1,0 +1,258 @@
+{
+  "title": "AH deposits on tooltips, totals on the Auctions tab",
+  "summary": "Item tooltips show what posting an item on the AH costs (12, 24 and 48 hours), even away from the AH: estimated from the vendor price until a visit to the AH teaches the exact deposits. On the AH's Auctions tab each row shows its total (quantity times unit price), and the line under the window adds up everything you have up.",
+  "addons": [
+    "AuctionTides"
+  ],
+  "setup": {
+    "world": {
+      "base": "default",
+      "set": {
+        "client.depositRates": [
+          0.05,
+          0.1,
+          0.2
+        ],
+        "items.7076": {
+          "name": "Essence of Earth",
+          "quality": 2,
+          "sellPrice": 1200,
+          "icon": 136102,
+          "stack": 10,
+          "classID": 7
+        },
+        "items.12808": {
+          "name": "Essence of Undeath",
+          "quality": 2,
+          "sellPrice": 2000,
+          "icon": 136195,
+          "stack": 10,
+          "classID": 7
+        },
+        "items.14047": {
+          "name": "Runecloth",
+          "quality": 1,
+          "sellPrice": 400,
+          "icon": 132903,
+          "stack": 20,
+          "classID": 7
+        },
+        "items.13444": {
+          "name": "Major Mana Potion",
+          "quality": 1,
+          "sellPrice": 1000,
+          "icon": 134854,
+          "stack": 5,
+          "classID": 0
+        },
+        "bags.0": {
+          "size": 16,
+          "slots": {
+            "1": {
+              "id": 7076,
+              "count": 8
+            },
+            "2": {
+              "id": 12808,
+              "count": 3
+            },
+            "3": {
+              "id": 14047,
+              "count": 20
+            },
+            "4": {
+              "id": 2589,
+              "count": 40
+            },
+            "5": {
+              "id": 2592,
+              "count": 10
+            },
+            "6": {
+              "id": 13444,
+              "count": 1
+            }
+          }
+        },
+        "ownedAuctions": [
+          {
+            "item": 14047,
+            "quantity": 20,
+            "unitPrice": 2500
+          },
+          {
+            "item": 12808,
+            "quantity": 5,
+            "unitPrice": 41500
+          },
+          {
+            "item": 7076,
+            "quantity": 1,
+            "unitPrice": 30000
+          },
+          {
+            "item": 2592,
+            "quantity": 200,
+            "unitPrice": 95,
+            "sold": true
+          }
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "run": "AuctionTidesDB.settings.autoOpen = false\nAuctionTidesDB.settings.scanOnOpen = 'off'\nfunction TidesPlain(s) return (tostring(s or ''):gsub('|T[^|]*Gold[^|]*|t', 'g'):gsub('|T[^|]*Silver[^|]*|t', 's'):gsub('|T[^|]*Copper[^|]*|t', 'c'):gsub('|c%x%x%x%x%x%x%x%x', ''):gsub('|r', ''):gsub('%s+', ' ')) end\nfunction TidesRow(i)\n    local row = AuctionHouseFrame.AuctionsFrame.AllAuctionsList.ScrollBox:GetFrames()[i]\n    return row and row.tidesTotal and row.tidesTotal:IsShown() and TidesPlain(row.tidesTotal:GetText()) or ''\nend"
+    },
+    {
+      "world": {
+        "open": "bags"
+      }
+    },
+    {
+      "hover": {
+        "frame": "ContainerFrameCombinedBagsItem3"
+      },
+      "say": "Away from the AH, hover something in your bags: the tooltip says what posting it costs."
+    },
+    {
+      "expect": {
+        "tooltip": [
+          "deposit",
+          "12h",
+          "24h",
+          "48h",
+          "(about)",
+          "Stack of 20:"
+        ]
+      }
+    },
+    {
+      "expect": {
+        "lua": "AuctionTidesDB.deposit == nil or AuctionTidesDB.deposit.rates == nil"
+      }
+    },
+    {
+      "world": {
+        "open": "ah"
+      },
+      "say": "At the AH, Auction Tides asks the game for the exact deposits of what's in your bags."
+    },
+    {
+      "wait": 4
+    },
+    {
+      "expect": {
+        "lua": "math.abs(AuctionTidesDB.deposit.rates[1] - 0.05) < 0.001 and math.abs(AuctionTidesDB.deposit.rates[2] - 0.10) < 0.001 and math.abs(AuctionTidesDB.deposit.rates[3] - 0.20) < 0.001"
+      }
+    },
+    {
+      "expect": {
+        "lua": "AuctionTidesDB.deposit.floor[1] == 100 and AuctionTidesDB.deposit.floor[3] == 100"
+      }
+    },
+    {
+      "expect": {
+        "lua": "(function() local d = AuctionTidesDB.deposit.items[14047] return d[1] == 100 and d.n == 20 and d.s[1] == 400 and d.s[2] == 800 and d.s[3] == 1600 end)()"
+      }
+    },
+    {
+      "hover": {
+        "frame": "ContainerFrameCombinedBagsItem1"
+      }
+    },
+    {
+      "hover": {
+        "frame": "ContainerFrameCombinedBagsItem3"
+      },
+      "say": "Now the deposits are the game's own, no more \"about\"."
+    },
+    {
+      "expect": {
+        "tooltip": [
+          "deposit",
+          "Stack of 20:"
+        ]
+      }
+    },
+    {
+      "expect": {
+        "lua": "(function() local t = {} for i = 1, GameTooltip:NumLines() do t[#t + 1] = TidesPlain(_G['GameTooltipTextLeft' .. i]:GetText()) end local s = table.concat(t, '\\n') return s:find('deposit 12h 1s · 24h 1s · 48h 1s', 1, true) and s:find('Stack of 20: 12h 4s · 24h 8s · 48h 16s', 1, true) and not s:find('about', 1, true) end)()"
+      }
+    },
+    {
+      "click": {
+        "text": "Auctions",
+        "within": "AuctionHouseFrame"
+      },
+      "say": "On the Auctions tab, every row with more than one item shows its total."
+    },
+    {
+      "wait": 1
+    },
+    {
+      "expect": {
+        "lua": "TidesRow(1)",
+        "equals": "= 5g"
+      }
+    },
+    {
+      "expect": {
+        "lua": "TidesRow(2)",
+        "equals": "= 20g 75s"
+      }
+    },
+    {
+      "expect": {
+        "lua": "TidesRow(3)",
+        "equals": ""
+      }
+    },
+    {
+      "expect": {
+        "lua": "TidesRow(4)",
+        "equals": "= 1g 90s"
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "Your auctions: 3 up"
+        }
+      },
+      "say": "Under the window: everything you have up, and what it brings after the AH's cut."
+    },
+    {
+      "expect": {
+        "lua": "(function() local found for _, child in ipairs({ AuctionHouseFrame.AuctionsFrame:GetChildren() }) do for _, r in ipairs({ child:GetRegions() }) do local t = r.GetText and TidesPlain(r:GetText()) if t and t:find('^Your auctions') then found = t end end end return found end)()",
+        "equals": "Your auctions: 3 up, 28g 75s (27g 31s 25c after the AH cut) · 1 sold: 1g 90s"
+      }
+    },
+    {
+      "click": {
+        "text": "Buy",
+        "within": "AuctionHouseFrame"
+      }
+    },
+    {
+      "expect": {
+        "hidden": {
+          "text": "Your auctions: 3 up"
+        }
+      }
+    },
+    {
+      "slash": "/tides deposit"
+    },
+    {
+      "expect": {
+        "chat": "Rates learned at the AH"
+      }
+    },
+    {
+      "expect": {
+        "noErrors": true
+      }
+    }
+  ]
+}
