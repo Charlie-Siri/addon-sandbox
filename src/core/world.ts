@@ -10,7 +10,7 @@ export interface World {
   bags: Record<string, { size: number; slots: Record<string, { id: number; count: number }> }>;
   merchants: { name: string; zone?: string; items: { id: number; price: number; stack?: number; available?: number }[] }[];
   auctions: Record<string, [number, number][]>;   // itemID -> [unitPrice, quantity][]
-  // Your own auctions (the AH's Auctions tab, C_AuctionHouse.GetOwnedAuctionInfo); unitPrice is the buyout shown per unit.
+  // Your own auctions (the AH's Auctions tab, C_AuctionHouse.GetOwnedAuctionInfo); unitPrice is per item; like WoW Forever, the Buyout column (buyoutAmount) shows unitPrice x quantity, and bid is the whole auction's bid.
   ownedAuctions?: { item: number; quantity?: number; unitPrice?: number; bid?: number; sold?: boolean; timeLeft?: number }[];
   loot: { name: string; money?: number; items: { id: number; count?: number }[] }[];
   mail?: { sender: string; subject: string; money?: number; items?: { id: number; count?: number }[];

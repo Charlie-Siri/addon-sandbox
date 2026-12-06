@@ -1068,7 +1068,8 @@ function S.BuyFromAH(itemID, quantity)
 end
 
 -- Your auctions (world.ownedAuctions: [{item, quantity, unitPrice, bid, sold}]), shaped like OwnedAuctionInfo.
--- buyoutAmount is the price the Auctions tab shows: per unit for commodities.
+-- Like WoW Forever's, buyoutAmount (the Auctions tab's Buyout column) is the whole auction's price: unitPrice x quantity
+-- (retail gives the per-unit price for commodities). bid is the whole auction's bid.
 Enum.AuctionStatus = Enum.AuctionStatus or { Active = 0, Sold = 1 }
 local function OwnedList() return S.world.ownedAuctions or {} end
 function C_AuctionHouse.GetNumOwnedAuctions() return #OwnedList() end
@@ -1078,7 +1079,7 @@ function C_AuctionHouse.GetOwnedAuctionInfo(index)
     local r = ItemRec(o.item)
     return { auctionID = 5000 + index, itemKey = C_AuctionHouse.MakeItemKey(o.item), itemLink = r and ItemLink(r),
         status = o.sold and Enum.AuctionStatus.Sold or Enum.AuctionStatus.Active, quantity = o.quantity or 1,
-        timeLeftSeconds = o.sold and 0 or (o.timeLeft or 86400), timeLeft = 2, bidAmount = o.bid, buyoutAmount = o.unitPrice }
+        timeLeftSeconds = o.sold and 0 or (o.timeLeft or 86400), timeLeft = 2, bidAmount = o.bid, buyoutAmount = o.unitPrice and o.unitPrice * (o.quantity or 1) }
 end
 function C_AuctionHouse.GetOwnedAuctions()
     local out = {}

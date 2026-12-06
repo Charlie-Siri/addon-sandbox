@@ -1,6 +1,6 @@
 {
-  "title": "AH deposits on tooltips, totals on the Auctions tab",
-  "summary": "Item tooltips show what posting an item on the AH costs (12, 24 and 48 hours), even away from the AH: estimated from the vendor price until a visit to the AH teaches the exact deposits. On the AH's Auctions tab each row shows its total (quantity times unit price), and the line under the window adds up everything you have up.",
+  "title": "AH deposits on tooltips, totals under the Auctions tab",
+  "summary": "Item tooltips show what posting an item on the AH costs (12, 24 and 48 hours), even away from the AH: estimated from the vendor price until a visit to the AH teaches the exact deposits. On the AH's Auctions tab, two lines under the window add up the money on its way from sold auctions and the value of everything still listed.",
   "addons": [
     "AuctionTides"
   ],
@@ -102,7 +102,7 @@
   },
   "steps": [
     {
-      "run": "AuctionTidesDB.settings.autoOpen = false\nAuctionTidesDB.settings.scanOnOpen = 'off'\nfunction TidesPlain(s) return (tostring(s or ''):gsub('|T[^|]*Gold[^|]*|t', 'g'):gsub('|T[^|]*Silver[^|]*|t', 's'):gsub('|T[^|]*Copper[^|]*|t', 'c'):gsub('|c%x%x%x%x%x%x%x%x', ''):gsub('|r', ''):gsub('%s+', ' ')) end\nfunction TidesRow(i)\n    local row = AuctionHouseFrame.AuctionsFrame.AllAuctionsList.ScrollBox:GetFrames()[i]\n    return row and row.tidesTotal and row.tidesTotal:IsShown() and TidesPlain(row.tidesTotal:GetText()) or ''\nend"
+      "run": "AuctionTidesDB.settings.autoOpen = false\nAuctionTidesDB.settings.scanOnOpen = 'off'\nfunction TidesPlain(s) return (tostring(s or ''):gsub('|T[^|]*Gold[^|]*|t', 'g'):gsub('|T[^|]*Silver[^|]*|t', 's'):gsub('|T[^|]*Copper[^|]*|t', 'c'):gsub('|c%x%x%x%x%x%x%x%x', ''):gsub('|r', ''):gsub('%s+', ' ')) end\n-- The total lines under the AH window (shown ones, top to bottom), joined by \" | \".\nfunction TidesLines()\n    local found = {}\n    for _, child in ipairs({ AuctionHouseFrame.AuctionsFrame:GetChildren() }) do\n        for _, r in ipairs({ child:GetRegions() }) do\n            local t = r.GetText and r:IsVisible() and TidesPlain(r:GetText())\n            if t and (t:find('^On the way') or t:find('^Still up')) then found[#found + 1] = { select(2, r:GetCenter()), t } end\n        end\n    end\n    table.sort(found, function(a, b) return a[1] > b[1] end)\n    local out = {}\n    for i, f in ipairs(found) do out[i] = f[2] end\n    return table.concat(out, ' | ')\nend\nfunction TidesNoRowTotals()\n    for _, row in ipairs(AuctionHouseFrame.AuctionsFrame.AllAuctionsList.ScrollBox:GetFrames()) do\n        if row.tidesTotal then return false end\n    end\n    return true\nend\n-- 'ok' unless a total line overlaps an addon button under the window.\nfunction TidesClear()\n    local function Box(r) return r:GetLeft(), r:GetRight(), r:GetBottom(), r:GetTop() end\n    for _, child in ipairs({ AuctionHouseFrame.AuctionsFrame:GetChildren() }) do\n        for _, r in ipairs({ child:GetRegions() }) do\n            local t = r.GetText and r:IsVisible() and TidesPlain(r:GetText())\n            if t and (t:find('^On the way') or t:find('^Still up')) then\n                local l, rt, b, tp = Box(r)\n                l, rt = l, l + r:GetStringWidth()\n                for key, e in pairs(AHButtonRow.entries) do\n                    local btn = e.button\n                    if btn and btn:IsVisible() then\n                        local bl, br, bb, bt = Box(btn)\n                        if l < br and rt > bl and b < bt and tp > bb then return ('%q overlaps the %s button'):format(t, key) end\n                    end\n                end\n            end\n        end\n    end\n    return 'ok'\nend"
     },
     {
       "world": {
@@ -185,48 +185,72 @@
         "text": "Auctions",
         "within": "AuctionHouseFrame"
       },
-      "say": "On the Auctions tab, every row with more than one item shows its total."
+      "say": "On the Auctions tab, two lines under the window add it all up."
     },
     {
       "wait": 1
     },
     {
       "expect": {
-        "lua": "TidesRow(1)",
-        "equals": "= 5g"
+        "lua": "TidesLines()",
+        "equals": "On the way: 1g 80s 50c (1 sold for 1g 90s, after the AH cut) | Still up: 28g 75s (3 auctions, 27g 31s 25c after the AH cut if all sell)"
+      },
+      "say": "What's sold and on its way to your mailbox, and what's still listed. The Buyout column is already each auction's whole price."
+    },
+    {
+      "expect": {
+        "lua": "TidesNoRowTotals()"
       }
     },
     {
       "expect": {
-        "lua": "TidesRow(2)",
-        "equals": "= 20g 75s"
+        "lua": "TidesClear()",
+        "equals": "ok"
       }
     },
     {
-      "expect": {
-        "lua": "TidesRow(3)",
-        "equals": ""
-      }
-    },
-    {
-      "expect": {
-        "lua": "TidesRow(4)",
-        "equals": "= 1g 90s"
-      }
-    },
-    {
-      "expect": {
-        "shown": {
-          "text": "Your auctions: 3 up"
+      "world": {
+        "set": {
+          "ownedAuctions": [
+            {
+              "item": 14047,
+              "quantity": 20,
+              "unitPrice": 2500,
+              "sold": true
+            },
+            {
+              "item": 12808,
+              "quantity": 5,
+              "unitPrice": 41500
+            },
+            {
+              "item": 7076,
+              "quantity": 1,
+              "unitPrice": 30000
+            },
+            {
+              "item": 2592,
+              "quantity": 200,
+              "unitPrice": 95,
+              "sold": true
+            }
+          ]
         }
       },
-      "say": "Under the window: everything you have up, and what it brings after the AH's cut."
+      "say": "The Runecloth sells."
+    },
+    {
+      "run": "C_AuctionHouse.QueryOwnedAuctions()"
+    },
+    {
+      "wait": 0.5
     },
     {
       "expect": {
-        "lua": "(function() local found for _, child in ipairs({ AuctionHouseFrame.AuctionsFrame:GetChildren() }) do for _, r in ipairs({ child:GetRegions() }) do local t = r.GetText and TidesPlain(r:GetText()) if t and t:find('^Your auctions') then found = t end end end return found end)()",
-        "equals": "Your auctions: 3 up, 28g 75s (27g 31s 25c after the AH cut) · 1 sold: 1g 90s"
-      }
+        "lua": "TidesLines()",
+        "equals": "On the way: 6g 55s 50c (2 sold for 6g 90s, after the AH cut) | Still up: 23g 75s (2 auctions, 22g 56s 25c after the AH cut if all sell)"
+      },
+      "say": "It moves from one line to the other."
     },
     {
       "click": {
@@ -236,9 +260,8 @@
     },
     {
       "expect": {
-        "hidden": {
-          "text": "Your auctions: 3 up"
-        }
+        "lua": "TidesLines()",
+        "equals": ""
       }
     },
     {
