@@ -1154,91 +1154,144 @@ ah.AuctionsFrame = auctions
 local allList = CreateFrame("Frame", nil, auctions)
 allList:SetAllPoints()
 auctions.AllAuctionsList = allList
+allList.getEntry = C_AuctionHouse.GetOwnedAuctionInfo   -- AuctionHouseItemListMixin keeps its data source here
 local header = CreateFrame("Frame", nil, allList)
 header:SetPoint("TOPLEFT")
 header:SetPoint("TOPRIGHT")
 header:SetHeight(20)
 allList.HeaderContainer = header
+local ROW_WIDTH = 600
 local COLUMNS = { { "Name", 0 }, { "Bid", 146 }, { "Buyout", 146 }, { "Time", 50 } }
+local columnX = {}   -- left edge of each column in a row
+do
+    local x = ROW_WIDTH
+    for i = #COLUMNS, 2, -1 do x = x - COLUMNS[i][2]; columnX[i] = x end
+    columnX[1] = 0
+    COLUMNS[1][2] = columnX[2]
+end
 local scrollBox = CreateFrame("Frame", nil, allList)
 scrollBox:SetPoint("TOPLEFT", 0, -22)
 scrollBox:SetPoint("BOTTOMRIGHT")
+Mixin(scrollBox, CallbackRegistryMixin)
+scrollBox:OnLoad()
+scrollBox:EnableMouseWheel(true)
 allList.ScrollBox = scrollBox
-local auctionRows = {}
-local function Cells(row)
-    local width = 600
-    local x = width
-    local cells = {}
-    for i = #COLUMNS, 2, -1 do
-        local c = CreateFrame("Frame", nil, row)
-        c:SetSize(COLUMNS[i][2], 20)
-        x = x - COLUMNS[i][2]
-        c:SetPoint("LEFT", row, "LEFT", x, 0)
-        c.MoneyDisplay = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-        c.MoneyDisplay:SetPoint("RIGHT", -4, 0)
-        cells[i] = c
-    end
-    local item = CreateFrame("Frame", nil, row)
-    item:SetPoint("LEFT")
-    item:SetSize(x, 20)
-    item.Prefix = item:CreateFontString(nil, "OVERLAY", "GameFontRedSmall")
-    item.Prefix:SetPoint("LEFT")
-    item.Prefix:SetText("Sold")
-    item.Text = item:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    item.Text:SetPoint("LEFT", 34, 0)
-    item.Text:SetJustifyH("LEFT")
-    cells[1] = item
-    row.cells = cells
-end
-for i = 1, AUCTION_ROWS do
-    local row = CreateFrame("Button", nil, scrollBox)
-    row:SetSize(600, 20)
-    row:SetPoint("TOPLEFT", 0, -(i - 1) * 22)
-    Cells(row)
-    row:Hide()
-    auctionRows[i] = row
-end
 for i, col in ipairs(COLUMNS) do
     local fs = header:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    local cell = auctionRows[1].cells[i]
-    fs:SetPoint("LEFT", cell, "LEFT", i == 1 and 4 or 0, 0)
-    fs:SetPoint("TOP", header, "TOP", 0, -4)
+    fs:SetPoint("TOPLEFT", header, "TOPLEFT", columnX[i] + (i == 1 and 4 or 0), -4)
     fs:SetText(col[1])
 end
--- Like ScrollBoxListMixin:ForEachFrame: each row on screen with its element data (here the row's index).
-function scrollBox:ForEachFrame(fn)
-    for i, row in ipairs(auctionRows) do
-        if row:IsShown() then fn(row, i) end
+
+-- Like Blizzard's: the ScrollBox's element data is just the index (an index range data provider), so every scroll
+-- step or refresh releases all its row frames and initializes them again; the table builder hands each row its
+-- cells from per-column pools shared by every list. Row frames come back last released first, cells first released
+-- first, so a row often gets a different cell than it had: anything kept from a row's old cells goes stale.
+local rowPool, frames, cellPools, offset = {}, {}, {}, 0
+local function NewCell(col)
+    local c = CreateFrame("Frame", nil, scrollBox)
+    if col == 1 then
+        c.Prefix = c:CreateFontString(nil, "OVERLAY", "GameFontRedSmall")
+        c.Prefix:SetPoint("LEFT")
+        c.Prefix:SetText("Sold")
+        c.Text = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        c.Text:SetPoint("LEFT", 34, 0)
+        c.Text:SetJustifyH("LEFT")
+    else
+        c.MoneyDisplay = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        c.MoneyDisplay:SetPoint("RIGHT", -4, 0)
     end
+    return c
+end
+local function AcquireCell(col)
+    local q = cellPools[col] or {}
+    cellPools[col] = q
+    return table.remove(q, 1) or NewCell(col)
+end
+local function ReleaseCell(col, c)
+    c:Hide()
+    c:ClearAllPoints()
+    c.rowData = nil
+    cellPools[col][#cellPools[col] + 1] = c
+end
+local function NewRow()
+    local row = CreateFrame("Button", nil, scrollBox)
+    row:SetSize(ROW_WIDTH, 20)
+    row.GetElementData = function(self) return self.elementData end
+    row.GetRowData = function(self) return self.rowData end
+    return row
+end
+-- TableBuilderMixin:AddRow / RemoveRow.
+local function AddRow(row, info)
+    if not info then return end
+    row.rowData = info
+    row.cells = {}
+    for col = 1, #COLUMNS do
+        local c = AcquireCell(col)
+        c:SetParent(row)
+        c:ClearAllPoints()
+        c:SetPoint("TOPLEFT", row, "TOPLEFT", columnX[col], 0)
+        c:SetSize(COLUMNS[col][2], 20)
+        c.rowData = info
+        c:Show()
+        row.cells[col] = c
+    end
+    local r = ItemRec(info.itemKey.itemID)
+    local item, bid, buyout, left = row.cells[1], row.cells[2], row.cells[3], row.cells[4]
+    local sold = info.status == Enum.AuctionStatus.Sold
+    item.Prefix:SetShown(sold)
+    item.Text:SetPoint("LEFT", sold and 34 or 4, 0)
+    item.Text:SetText((r and ItemLink(r) or "?") .. (info.quantity > 1 and (" |cffffffffx" .. info.quantity .. "|r") or ""))
+    bid.MoneyDisplay:SetText(info.bidAmount and GetMoneyString(info.bidAmount) or "")
+    buyout.MoneyDisplay:SetText(info.buyoutAmount and GetMoneyString(info.buyoutAmount) or "")
+    left.MoneyDisplay:SetText(sold and "" or "24h")
+end
+local function Release(row)
+    scrollBox:TriggerEvent(ScrollBoxListMixin.Event.OnReleasedFrame, row, row.elementData)
+    for col, c in pairs(row.cells or {}) do ReleaseCell(col, c) end
+    row.cells, row.rowData, row.elementData = {}, nil, nil
+    row:Hide()
+    row:ClearAllPoints()
+    rowPool[#rowPool + 1] = row
+end
+local function Refresh()
+    local n = C_AuctionHouse.GetNumOwnedAuctions()
+    offset = math.max(0, math.min(offset, n - AUCTION_ROWS))
+    for i = #frames, 1, -1 do Release(frames[i]) end
+    frames = {}
+    for k = 1, math.min(AUCTION_ROWS, n - offset) do
+        local row = table.remove(rowPool) or NewRow()
+        row:SetPoint("TOPLEFT", 0, -(k - 1) * 22)
+        row.elementData = offset + k
+        row:Show()
+        frames[k] = row
+    end
+    -- Addons' OnInitializedFrame callbacks run in no set order with the table builder's: here before it, the worst
+    -- case (the row still has no rowData or cells when they look).
+    for _, row in ipairs(frames) do
+        scrollBox:TriggerEvent(ScrollBoxListMixin.Event.OnInitializedFrame, row, row.elementData)
+        AddRow(row, allList.getEntry(row.elementData))
+    end
+end
+S.RefreshAuctionsList = Refresh
+-- Like ScrollBoxListMixin:ForEachFrame / GetFrames: the rows on screen, in order, with their element data (the index).
+function scrollBox:ForEachFrame(fn)
+    for _, row in ipairs(frames) do fn(row, row.elementData) end
 end
 function scrollBox:GetFrames()
     local out = {}
-    self:ForEachFrame(function(row) out[#out + 1] = row end)
+    for i, row in ipairs(frames) do out[i] = row end
     return out
 end
-local function UpdateAuctions()
-    for i, row in ipairs(auctionRows) do
-        local info = C_AuctionHouse.GetOwnedAuctionInfo(i)
-        row.rowData = info
-        if info then
-            local r = ItemRec(info.itemKey.itemID)
-            local item, bid, buyout, left = row.cells[1], row.cells[2], row.cells[3], row.cells[4]
-            local sold = info.status == Enum.AuctionStatus.Sold
-            item.Prefix:SetShown(sold)
-            item.Text:SetPoint("LEFT", sold and 34 or 4, 0)
-            item.Text:SetText((r and ItemLink(r) or "?") .. (info.quantity > 1 and (" |cffffffffx" .. info.quantity .. "|r") or ""))
-            bid.MoneyDisplay:SetText(info.bidAmount and GetMoneyString(info.bidAmount) or "")
-            buyout.MoneyDisplay:SetText(info.buyoutAmount and GetMoneyString(info.buyoutAmount) or "")
-            left.MoneyDisplay:SetText(sold and "" or "24h")
-            row:Show()
-        else
-            row:Hide()
-        end
-    end
-end
+function scrollBox:GetDataIndexBegin() return frames[1] and frames[1].elementData or 0 end
+function scrollBox:GetDataIndexEnd() return frames[#frames] and frames[#frames].elementData or 0 end
+-- The mouse wheel scrolls a row per notch.
+scrollBox:SetScript("OnMouseWheel", function(_, delta)
+    offset = offset - delta
+    Refresh()
+end)
 auctions:SetScript("OnShow", function() C_AuctionHouse.QueryOwnedAuctions() end)
 auctions:RegisterEvent("OWNED_AUCTIONS_UPDATED")
-auctions:SetScript("OnEvent", UpdateAuctions)
+auctions:SetScript("OnEvent", function() if auctions:IsShown() then Refresh() end end)
 
 -- Tabs, named like the client's.
 local function DisplayMode(mode)

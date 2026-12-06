@@ -1552,6 +1552,11 @@ function CallbackRegistryMixin:HasRegistrantsForEvent(event)
     return self.callbackTables and self.callbackTables[event] and next(self.callbackTables[event]) ~= nil
 end
 
+-- ScrollBox list events (Blizzard_SharedXML ScrollBoxListView): addons hook rows as they're filled and emptied.
+ScrollBoxListMixin = ScrollBoxListMixin or {}
+ScrollBoxListMixin.Event = ScrollBoxListMixin.Event or { OnAcquiredFrame = "OnAcquiredFrame",
+    OnInitializedFrame = "OnInitializedFrame", OnReleasedFrame = "OnReleasedFrame", OnDataRangeChanged = "OnDataRangeChanged" }
+
 EventRegistry = CreateFromMixins(CallbackRegistryMixin)
 EventRegistry:OnLoad()
 local registryFrame = CreateFrame("Frame")
