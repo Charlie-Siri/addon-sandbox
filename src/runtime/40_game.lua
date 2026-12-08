@@ -1162,7 +1162,7 @@ header:SetPoint("TOPRIGHT")
 header:SetHeight(20)
 allList.HeaderContainer = header
 local ROW_WIDTH = 600
-local COLUMNS = { { "Name", 0 }, { "Bid", 146 }, { "Buyout", 146 }, { "Time", 50 } }
+local COLUMNS = { { "Item", 0 }, { "Bid Price", 146 }, { "Buyout Price", 146 }, { "Time", 50 } }
 local columnX = {}   -- left edge of each column in a row
 do
     local x = ROW_WIDTH
@@ -1177,10 +1177,15 @@ Mixin(scrollBox, CallbackRegistryMixin)
 scrollBox:OnLoad()
 scrollBox:EnableMouseWheel(true)
 allList.ScrollBox = scrollBox
+-- Header buttons like AuctionHouseTableHeaderStringTemplate (they sort in the game; here they only show their text).
 for i, col in ipairs(COLUMNS) do
-    local fs = header:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    fs:SetPoint("TOPLEFT", header, "TOPLEFT", columnX[i] + (i == 1 and 4 or 0), -4)
-    fs:SetText(col[1])
+    local b = CreateFrame("Button", nil, header)
+    b:SetPoint("TOPLEFT", header, "TOPLEFT", columnX[i], 0)
+    b:SetSize(math.max(COLUMNS[i][2], 40), 20)
+    local fs = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    fs:SetPoint(i == 1 and "LEFT" or "RIGHT", i == 1 and 4 or -4, 0)
+    b:SetFontString(fs)
+    b:SetText(col[1])
 end
 
 -- Like Blizzard's: the ScrollBox's element data is just the index (an index range data provider), so every scroll
@@ -1219,6 +1224,14 @@ local function NewRow()
     row:SetSize(ROW_WIDTH, 20)
     row.GetElementData = function(self) return self.elementData end
     row.GetRowData = function(self) return self.rowData end
+    -- Like AuctionHouseUtil.LineOnEnterCallback: the item's tooltip (SetItemKey).
+    row:SetScript("OnEnter", function(self)
+        if not self.rowData then return end
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetItemKey(self.rowData.itemKey.itemID, 0, 0)
+        GameTooltip:Show()
+    end)
+    row:SetScript("OnLeave", function() GameTooltip:Hide() end)
     return row
 end
 -- TableBuilderMixin:AddRow / RemoveRow.

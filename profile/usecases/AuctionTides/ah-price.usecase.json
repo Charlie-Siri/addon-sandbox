@@ -1,0 +1,477 @@
+{
+  "title": "AH price in the Auctions tab's Bid column",
+  "summary": "On the AH's Auctions tab, the Bid column of each auction you have up shows what the same quantity costs at the AH's cheapest price from the newest scan: red when someone undercuts you, green when you're the cheapest. Hovering the row explains it.",
+  "addons": [
+    "AuctionTides"
+  ],
+  "setup": {
+    "world": {
+      "base": "default",
+      "set": {
+        "items.7076": {
+          "name": "Essence of Earth",
+          "quality": 2,
+          "sellPrice": 1200,
+          "icon": 136102,
+          "stack": 10,
+          "classID": 7
+        },
+        "items.12808": {
+          "name": "Essence of Undeath",
+          "quality": 2,
+          "sellPrice": 2000,
+          "icon": 136195,
+          "stack": 10,
+          "classID": 7
+        },
+        "items.14047": {
+          "name": "Runecloth",
+          "quality": 1,
+          "sellPrice": 400,
+          "icon": 132903,
+          "stack": 20,
+          "classID": 7
+        },
+        "items.13444": {
+          "name": "Major Mana Potion",
+          "quality": 1,
+          "sellPrice": 1000,
+          "icon": 134854,
+          "stack": 5,
+          "classID": 0
+        },
+        "auctions.14047": [
+          [
+            2400,
+            40
+          ],
+          [
+            2500,
+            20
+          ]
+        ],
+        "auctions.12808": [
+          [
+            41500,
+            5
+          ],
+          [
+            45000,
+            3
+          ]
+        ],
+        "auctions.7076": [
+          [
+            31000,
+            2
+          ]
+        ],
+        "auctions.2592": [
+          [
+            90,
+            100
+          ]
+        ],
+        "ownedAuctions": [
+          {
+            "item": 14047,
+            "quantity": 20,
+            "unitPrice": 2500,
+            "bid": 40000
+          },
+          {
+            "item": 12808,
+            "quantity": 5,
+            "unitPrice": 41500
+          },
+          {
+            "item": 7076,
+            "quantity": 1,
+            "unitPrice": 30000
+          },
+          {
+            "item": 2592,
+            "quantity": 200,
+            "unitPrice": 95,
+            "sold": true
+          }
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "run": "AuctionTidesDB.settings.autoOpen = false\nAuctionTidesDB.settings.scanOnOpen = 'off'\nfunction TidesPlain(s) return (tostring(s or ''):gsub('|T[^|]*Gold[^|]*|t', 'g'):gsub('|T[^|]*Silver[^|]*|t', 's'):gsub('|T[^|]*Copper[^|]*|t', 'c'):gsub('|c%x%x%x%x%x%x%x%x', ''):gsub('|r', ''):gsub('%s+', ' ')) end\nfunction TidesRowAt(i) return AuctionHouseFrame.AuctionsFrame.AllAuctionsList.ScrollBox:GetFrames()[i] end\n-- Row i's Bid column: our AH price as plain text, '' when it isn't shown.\nfunction TidesAH(i)\n    local fs = TidesRowAt(i).tidesAHPrice\n    return fs and fs:IsShown() and TidesPlain(fs:GetText()) or ''\nend\nfunction TidesAHColor(i)\n    local fs = TidesRowAt(i).tidesAHPrice\n    local c = fs and fs:IsShown() and fs:GetText():match('^|c(%x%x%x%x%x%x%x%x)')\n    return c == 'ffff5555' and 'red' or c == 'ff55ff55' and 'green' or c == 'ff888888' and 'gray' or tostring(c)\nend\nfunction TidesHeader()\n    for _, h in ipairs({ AuctionHouseFrame.AuctionsFrame.AllAuctionsList.HeaderContainer:GetChildren() }) do\n        local t = h.GetText and h:GetText()\n        if t and (t:find('Bid') or t:find('AH Price')) then return t end\n    end\nend\n-- Our price sits in the Bid column, on its own row.\nfunction TidesAHPlaced(i)\n    local row = TidesRowAt(i)\n    local fs, cell = row.tidesAHPrice, row.cells[2]\n    local _, fy = fs:GetCenter()\n    local _, ry = row:GetCenter()\n    return math.abs(fy - ry) < 1 and math.abs(fs:GetRight() - (cell:GetRight() - 4)) < 1\nend\n-- 'ok' unless some row's AH price belongs to another auction or sits beside another row.\nfunction TidesAHAll()\n    for i, row in ipairs(AuctionHouseFrame.AuctionsFrame.AllAuctionsList.ScrollBox:GetFrames()) do\n        local d, info, fs = row.rowData, row.tidesAHInfo, row.tidesAHPrice\n        local sold = d.status == Enum.AuctionStatus.Sold\n        if sold then\n            if fs and fs:IsShown() then return ('row %d is sold but shows %s'):format(i, TidesPlain(fs:GetText())) end\n        else\n            if not (info and fs and fs:IsShown()) then return ('row %d shows no AH price'):format(i) end\n            if info.itemID ~= d.itemKey.itemID or info.quantity ~= d.quantity then return ('row %d shows another auction\\'s price'):format(i) end\n            if not TidesAHPlaced(i) then return ('row %d: its AH price sits elsewhere'):format(i) end\n        end\n    end\n    return 'ok'\nend"
+    },
+    {
+      "world": {
+        "open": "ah"
+      }
+    },
+    {
+      "click": {
+        "text": "Auctions",
+        "within": "AuctionHouseFrame"
+      },
+      "say": "Your auctions, before any scan."
+    },
+    {
+      "wait": 1
+    },
+    {
+      "expect": {
+        "lua": "TidesHeader()",
+        "equals": "AH Price"
+      },
+      "say": "The Bid column is now the AH price."
+    },
+    {
+      "expect": {
+        "lua": "TidesAH(1)",
+        "equals": "no scan"
+      }
+    },
+    {
+      "expect": {
+        "lua": "TidesAH(4)",
+        "equals": ""
+      },
+      "say": "Sold auctions keep Blizzard's column."
+    },
+    {
+      "expect": {
+        "lua": "AuctionTidesDB.realms[next(AuctionTidesDB.realms)].listed[7076] ~= nil and AuctionTidesDB.realms[next(AuctionTidesDB.realms)].listed[2592] == nil",
+        "equals": true
+      }
+    },
+    {
+      "slash": "/tides scan",
+      "say": "A quick scan: it includes the items you have up."
+    },
+    {
+      "wait": 8
+    },
+    {
+      "expect": {
+        "lua": "TidesAH(1)",
+        "equals": "4g 80s"
+      },
+      "say": "Someone sells Runecloth for 24s: 20 of them cost 4g 80s, less than your 5g."
+    },
+    {
+      "expect": {
+        "lua": "TidesAHColor(1)",
+        "equals": "red"
+      }
+    },
+    {
+      "expect": {
+        "lua": "TidesAH(2)",
+        "equals": "20g 75s"
+      },
+      "say": "You're the cheapest Essence of Undeath."
+    },
+    {
+      "expect": {
+        "lua": "TidesAHColor(2)",
+        "equals": "green"
+      }
+    },
+    {
+      "expect": {
+        "lua": "TidesAH(3)",
+        "equals": "3g 10s"
+      }
+    },
+    {
+      "expect": {
+        "lua": "TidesAHColor(3)",
+        "equals": "green"
+      }
+    },
+    {
+      "expect": {
+        "lua": "TidesAH(4)",
+        "equals": ""
+      }
+    },
+    {
+      "expect": {
+        "lua": "TidesAHPlaced(1) and TidesAHPlaced(2) and TidesAHPlaced(3)",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "lua": "TidesRowAt(1).cells[2].MoneyDisplay:IsShown()",
+        "equals": false
+      },
+      "say": "Runecloth's starting bid makes way for the AH price."
+    },
+    {
+      "hover": {
+        "text": "Runecloth",
+        "within": "AuctionHouseFrame"
+      },
+      "say": "Hover the row: where the price comes from, and by how much you're undercut."
+    },
+    {
+      "expect": {
+        "tooltip": [
+          "AH price:",
+          "each, the cheapest in the scan",
+          "Undercut: you ask"
+        ]
+      }
+    },
+    {
+      "expect": {
+        "lua": "(function() for i = 1, GameTooltip:NumLines() do local t = TidesPlain(_G['GameTooltipTextLeft' .. i]:GetText()) if t:find('Undercut') then return t end end end)()",
+        "equals": " Undercut: you ask 25s each, 1s more"
+      }
+    },
+    {
+      "slash": "/tides ahprice off",
+      "say": "/tides ahprice off gives Blizzard its column back."
+    },
+    {
+      "wait": 0.5
+    },
+    {
+      "expect": {
+        "lua": "TidesAH(1)",
+        "equals": ""
+      }
+    },
+    {
+      "expect": {
+        "lua": "TidesHeader()",
+        "equals": "Bid Price"
+      }
+    },
+    {
+      "expect": {
+        "lua": "TidesRowAt(1).cells[2].MoneyDisplay:IsShown()",
+        "equals": true
+      }
+    },
+    {
+      "slash": "/tides ahprice on"
+    },
+    {
+      "wait": 0.5
+    },
+    {
+      "expect": {
+        "lua": "TidesAH(1)",
+        "equals": "4g 80s"
+      }
+    },
+    {
+      "world": {
+        "set": {
+          "client.clockOffset": 18600
+        }
+      },
+      "say": "Five hours later, without a new scan: the price gets its age."
+    },
+    {
+      "wait": 0.5
+    },
+    {
+      "expect": {
+        "lua": "TidesAH(1)",
+        "equals": "4g 80s ~5h"
+      }
+    },
+    {
+      "hover": {
+        "text": "Essence of Earth",
+        "within": "AuctionHouseFrame"
+      }
+    },
+    {
+      "expect": {
+        "tooltip": [
+          "That price is old: scan again to be sure",
+          "You're the cheapest: you ask 3g each"
+        ]
+      }
+    },
+    {
+      "world": {
+        "set": {
+          "ownedAuctions": [
+            {
+              "item": 14047,
+              "quantity": 1,
+              "unitPrice": 2500,
+              "sold": false
+            },
+            {
+              "item": 12808,
+              "quantity": 2,
+              "unitPrice": 41501,
+              "sold": false
+            },
+            {
+              "item": 7076,
+              "quantity": 3,
+              "unitPrice": 30002,
+              "sold": false
+            },
+            {
+              "item": 2592,
+              "quantity": 4,
+              "unitPrice": 98,
+              "sold": true
+            },
+            {
+              "item": 14047,
+              "quantity": 5,
+              "unitPrice": 2504,
+              "sold": false
+            },
+            {
+              "item": 12808,
+              "quantity": 1,
+              "unitPrice": 41505,
+              "sold": false
+            },
+            {
+              "item": 7076,
+              "quantity": 2,
+              "unitPrice": 30006,
+              "sold": false
+            },
+            {
+              "item": 2592,
+              "quantity": 3,
+              "unitPrice": 102,
+              "sold": false
+            },
+            {
+              "item": 14047,
+              "quantity": 4,
+              "unitPrice": 2508,
+              "sold": false
+            },
+            {
+              "item": 12808,
+              "quantity": 5,
+              "unitPrice": 41509,
+              "sold": false
+            },
+            {
+              "item": 7076,
+              "quantity": 1,
+              "unitPrice": 30010,
+              "sold": true
+            },
+            {
+              "item": 2592,
+              "quantity": 2,
+              "unitPrice": 106,
+              "sold": false
+            },
+            {
+              "item": 14047,
+              "quantity": 3,
+              "unitPrice": 2512,
+              "sold": false
+            },
+            {
+              "item": 12808,
+              "quantity": 4,
+              "unitPrice": 41513,
+              "sold": false
+            },
+            {
+              "item": 7076,
+              "quantity": 5,
+              "unitPrice": 30014,
+              "sold": false
+            },
+            {
+              "item": 2592,
+              "quantity": 1,
+              "unitPrice": 110,
+              "sold": false
+            },
+            {
+              "item": 14047,
+              "quantity": 2,
+              "unitPrice": 2516,
+              "sold": false
+            },
+            {
+              "item": 12808,
+              "quantity": 3,
+              "unitPrice": 41517,
+              "sold": true
+            }
+          ]
+        }
+      },
+      "say": "18 auctions: the list scrolls and reuses its rows."
+    },
+    {
+      "run": "C_AuctionHouse.QueryOwnedAuctions()"
+    },
+    {
+      "wait": 0.5
+    },
+    {
+      "expect": {
+        "lua": "TidesAHAll()",
+        "equals": "ok"
+      }
+    },
+    {
+      "scroll": {
+        "text": "Runecloth",
+        "within": "AuctionHouseFrame",
+        "nth": 1
+      },
+      "delta": -3
+    },
+    {
+      "wait": 0.5
+    },
+    {
+      "expect": {
+        "lua": "AuctionHouseFrame.AuctionsFrame.AllAuctionsList.ScrollBox:GetDataIndexBegin()",
+        "equals": 4
+      }
+    },
+    {
+      "expect": {
+        "lua": "TidesAHAll()",
+        "equals": "ok"
+      },
+      "say": "Each price stays with its own auction."
+    },
+    {
+      "scroll": {
+        "text": "Runecloth",
+        "within": "AuctionHouseFrame",
+        "nth": 1
+      },
+      "delta": 3
+    },
+    {
+      "wait": 0.5
+    },
+    {
+      "expect": {
+        "lua": "TidesAHAll()",
+        "equals": "ok"
+      }
+    },
+    {
+      "expect": {
+        "noErrors": true
+      }
+    }
+  ]
+}
