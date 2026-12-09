@@ -1,0 +1,229 @@
+{
+  "title": "Scan auctions: who undercuts you, right now",
+  "summary": "Vendor Printer's panel beside the AH has a Scan auctions button. It asks Auction Tides to quick-scan just the items you have up, so the Auctions tab's AH Price column (red = undercut) is fresh without a full scan. It works before you've opened the Auctions tab, and says in chat which auctions are undercut.",
+  "addons": [
+    "AuctionTides",
+    "VendorPrinter"
+  ],
+  "setup": {
+    "world": {
+      "base": "default",
+      "set": {
+        "items.7076": {
+          "name": "Essence of Earth",
+          "quality": 2,
+          "sellPrice": 1200,
+          "icon": 136102,
+          "stack": 10,
+          "classID": 7
+        },
+        "items.12808": {
+          "name": "Essence of Undeath",
+          "quality": 2,
+          "sellPrice": 2000,
+          "icon": 136195,
+          "stack": 10,
+          "classID": 7
+        },
+        "items.14047": {
+          "name": "Runecloth",
+          "quality": 1,
+          "sellPrice": 400,
+          "icon": 132903,
+          "stack": 20,
+          "classID": 7
+        },
+        "items.13444": {
+          "name": "Major Mana Potion",
+          "quality": 1,
+          "sellPrice": 1000,
+          "icon": 134854,
+          "stack": 5,
+          "classID": 0
+        },
+        "auctions.14047": [
+          [
+            2400,
+            40
+          ],
+          [
+            2500,
+            20
+          ]
+        ],
+        "auctions.12808": [
+          [
+            41500,
+            5
+          ],
+          [
+            45000,
+            3
+          ]
+        ],
+        "auctions.7076": [
+          [
+            31000,
+            2
+          ]
+        ],
+        "auctions.2592": [
+          [
+            90,
+            100
+          ]
+        ],
+        "ownedAuctions": [
+          {
+            "item": 14047,
+            "quantity": 20,
+            "unitPrice": 2500,
+            "bid": 40000
+          },
+          {
+            "item": 12808,
+            "quantity": 5,
+            "unitPrice": 41500
+          },
+          {
+            "item": 7076,
+            "quantity": 1,
+            "unitPrice": 30000
+          },
+          {
+            "item": 2592,
+            "quantity": 200,
+            "unitPrice": 95,
+            "sold": true
+          }
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "run": "AuctionTidesDB.settings.autoOpen = false\nAuctionTidesDB.settings.scanOnOpen = 'off'\nVendorPrinterDB.settings.scanOnOpen = 'off'\nfunction VPAuctionsButton() return VendorPrinterAHPanel.auctions end\nfunction TidesPlain(s) return (tostring(s or ''):gsub('|T[^|]*Gold[^|]*|t', 'g'):gsub('|T[^|]*Silver[^|]*|t', 's'):gsub('|T[^|]*Copper[^|]*|t', 'c'):gsub('|c%x%x%x%x%x%x%x%x', ''):gsub('|r', ''):gsub('%s+', ' ')) end\nfunction TidesRowAt(i) return AuctionHouseFrame.AuctionsFrame.AllAuctionsList.ScrollBox:GetFrames()[i] end\n-- Row i's Bid column: our AH price as plain text, '' when it isn't shown.\nfunction TidesAH(i)\n    local fs = TidesRowAt(i).tidesAHPrice\n    return fs and fs:IsShown() and TidesPlain(fs:GetText()) or ''\nend\nfunction TidesAHColor(i)\n    local fs = TidesRowAt(i).tidesAHPrice\n    local c = fs and fs:IsShown() and fs:GetText():match('^|c(%x%x%x%x%x%x%x%x)')\n    return c == 'ffff5555' and 'red' or c == 'ff55ff55' and 'green' or c == 'ff888888' and 'gray' or tostring(c)\nend"
+    },
+    {
+      "world": {
+        "open": "ah"
+      },
+      "say": "At the AH, Vendor Printer's panel has a new Scan auctions button."
+    },
+    {
+      "wait": 1
+    },
+    {
+      "expect": {
+        "lua": "VPAuctionsButton():GetText()",
+        "equals": "Scan auctions"
+      }
+    },
+    {
+      "expect": {
+        "lua": "VPAuctionsButton():IsEnabled()",
+        "equals": true
+      }
+    },
+    {
+      "hover": {
+        "text": "Scan auctions",
+        "within": "VendorPrinterAHPanel"
+      }
+    },
+    {
+      "expect": {
+        "tooltip": [
+          "Scan your auctions",
+          "just the items you have up"
+        ]
+      }
+    },
+    {
+      "click": {
+        "text": "Scan auctions",
+        "within": "VendorPrinterAHPanel"
+      },
+      "say": "Click it without opening the Auctions tab: it asks the server for your auctions, then scans them."
+    },
+    {
+      "wait": 3
+    },
+    {
+      "expect": {
+        "chat": "Quick scan of 3 items (your auctions)"
+      }
+    },
+    {
+      "expect": {
+        "chat": "[Runecloth]), 2 cheapest"
+      },
+      "say": "Chat says which auctions are undercut."
+    },
+    {
+      "expect": {
+        "lua": "VPAuctionsButton():GetText()",
+        "equals": "Scan auctions"
+      }
+    },
+    {
+      "expect": {
+        "lua": "(function() local n = 0 for _ in pairs(AuctionTidesDB.realms[next(AuctionTidesDB.realms)].series) do n = n + 1 end return n end)()",
+        "equals": 3
+      },
+      "say": "Only the 3 items you have up were scanned (the sold one wasn't)."
+    },
+    {
+      "click": {
+        "text": "Auctions",
+        "within": "AuctionHouseFrame"
+      },
+      "say": "The Auctions tab shows the fresh prices."
+    },
+    {
+      "wait": 1
+    },
+    {
+      "expect": {
+        "lua": "TidesAH(1)",
+        "equals": "4g 80s"
+      }
+    },
+    {
+      "expect": {
+        "lua": "TidesAHColor(1)",
+        "equals": "red"
+      }
+    },
+    {
+      "expect": {
+        "lua": "TidesAHColor(2)",
+        "equals": "green"
+      }
+    },
+    {
+      "expect": {
+        "lua": "TidesAHColor(3)",
+        "equals": "green"
+      }
+    },
+    {
+      "slash": "/tides auctions",
+      "say": "/tides auctions does the same (the owned list is known now, so it scans right away)."
+    },
+    {
+      "wait": 6
+    },
+    {
+      "expect": {
+        "lua": "(function() local r = AuctionTidesDB.realms[next(AuctionTidesDB.realms)] return #r.scans .. ' ' .. r.scans[#r.scans][2] end)()",
+        "equals": "2 quick"
+      }
+    },
+    {
+      "expect": {
+        "noErrors": true
+      }
+    }
+  ]
+}
