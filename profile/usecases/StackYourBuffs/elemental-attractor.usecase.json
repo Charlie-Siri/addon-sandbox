@@ -1,0 +1,54 @@
+{
+  "title": "Never forget the Elemental Attractor",
+  "summary": "With the Elemental Attractor in your bags, Stack Your Buffs reminds you to use it whenever Magical Awareness is off, so Motes of Unstable Magic keep dropping. One click uses it.",
+  "addons": ["StackYourBuffs"],
+  "setup": {
+    "world": {
+      "base": "default",
+      "set": {
+        "player.zone": "Burning Steppes",
+        "player.subZone": "Dreadmaul Rock",
+        "items.281371": { "name": "Elemental Attractor", "quality": 2, "sellPrice": 0, "icon": 893777, "stack": 1, "classID": 12,
+          "use": { "aura": 1297774, "consume": false } },
+        "spells.1297774": { "name": "Magical Awareness", "icon": 4638533, "aura": 7200, "known": false,
+          "tooltip": "Allows the acquisition of Motes of Unstable Magic." },
+        "bags.0": { "size": 16, "slots": { "1": { "id": 6948, "count": 1 }, "2": { "id": 281371, "count": 1 } } },
+        "auras": [ { "spellId": 9885, "remaining": 1700 }, { "spellId": 9910, "remaining": 590 } ]
+      }
+    }
+  },
+  "steps": [
+    { "wait": 3 },
+    { "say": "Out in the world with the Elemental Attractor in your bags but no Magical Awareness: a USE icon.", "at": { "frame": "StackYourBuffsButton1" } },
+    { "expect": { "lua": "StackYourBuffsButton1.text:GetText()", "equals": "USE" } },
+    { "expect": { "lua": "StackYourBuffsButton2:IsShown()", "equals": false } },
+    { "hover": { "frame": "StackYourBuffsButton1" }, "say": "The tooltip says what it's for." },
+    { "expect": { "tooltip": ["Elemental Attractor", "Missing", "Left-click: use the Elemental Attractor: Magical Awareness for 2 h"] } },
+    { "click": { "frame": "StackYourBuffsButton1" }, "say": "A click uses the Attractor." },
+    { "expect": { "lua": "C_UnitAuras.GetPlayerAuraBySpellID(1297774) ~= nil" } },
+    { "wait": 1.5 },
+    { "expect": { "hidden": { "frame": "StackYourBuffsButton1" } } },
+    { "expect": { "lua": "StackYourBuffsCharDB.seen['Magical Awareness'] == nil" } },
+    {
+      "world": { "set": { "auras": [ { "spellId": 9885, "remaining": 1700 }, { "spellId": 9910, "remaining": 590 }, { "spellId": 1297774, "remaining": 75 } ] } },
+      "say": "Nearly two hours later: a minute before it ends, the final warning."
+    },
+    { "wait": 18 },
+    { "expect": { "chat": "Elemental Attractor ends in" } },
+    { "expect": { "lua": "StackYourBuffsButton1:IsShown()", "equals": true } },
+    {
+      "world": { "set": { "player.zone": "Orgrimmar", "player.subZone": "The Drag", "player.resting": true } },
+      "say": "In town there's nothing to collect, so it waits..."
+    },
+    { "wait": 62 },
+    { "expect": { "chat": "Elemental Attractor ran out" } },
+    { "expect": { "hidden": { "frame": "StackYourBuffsButton1" } } },
+    {
+      "world": { "set": { "player.zone": "Durotar", "player.subZone": "Razor Hill", "player.resting": false } },
+      "say": "...and comes back once you head out."
+    },
+    { "wait": 2 },
+    { "expect": { "lua": "StackYourBuffsButton1.text:GetText()", "equals": "USE" } },
+    { "say": "Uncheck it in /syb if you're done collecting motes; it also hides once the Attractor leaves your bags.", "hold": 3 }
+  ]
+}
