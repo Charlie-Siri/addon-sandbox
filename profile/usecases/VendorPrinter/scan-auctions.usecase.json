@@ -1,6 +1,6 @@
 {
   "title": "Scan auctions: who undercuts you, right now",
-  "summary": "Vendor Printer's panel beside the AH has a Scan auctions button. It asks Auction Tides to quick-scan just the items you have up, so the Auctions tab's AH Price column (red = undercut) is fresh without a full scan. It works before you've opened the Auctions tab, and says in chat which auctions are undercut.",
+  "summary": "Vendor Printer's panel beside the AH has a Scan auctions button. It asks Auction Tides to search each item you have up, live, like clicking it in the AH (the browse list's cheapest price can lag behind), so the Auctions tab's AH Price column shows the cheapest price from someone else: red when it's below yours. It works before you've opened the Auctions tab, and says in chat which auctions are undercut.",
   "addons": [
     "AuctionTides",
     "VendorPrinter"
@@ -45,17 +45,9 @@
           [
             2400,
             40
-          ],
-          [
-            2500,
-            20
           ]
         ],
         "auctions.12808": [
-          [
-            41500,
-            5
-          ],
           [
             45000,
             3
@@ -96,7 +88,11 @@
             "unitPrice": 95,
             "sold": true
           }
-        ]
+        ],
+        "client.ownAuctionsListed": true,
+        "client.browseStale": {
+          "14047": 2500
+        }
       }
     }
   },
@@ -135,7 +131,7 @@
       "expect": {
         "tooltip": [
           "Scan your auctions",
-          "just the items you have up"
+          "Searches each item you have up, live"
         ]
       }
     },
@@ -147,11 +143,11 @@
       "say": "Click it without opening the Auctions tab: it asks the server for your auctions, then scans them."
     },
     {
-      "wait": 3
+      "wait": 6
     },
     {
       "expect": {
-        "chat": "Quick scan of 3 items (your auctions)"
+        "chat": "searching the 3 items you have up"
       }
     },
     {
@@ -197,6 +193,13 @@
     },
     {
       "expect": {
+        "lua": "TidesAH(2)",
+        "equals": "22g 50s"
+      },
+      "say": "You're the cheapest Essence of Undeath: the column shows the next seller's price, not yours."
+    },
+    {
+      "expect": {
         "lua": "TidesAHColor(2)",
         "equals": "green"
       }
@@ -205,6 +208,51 @@
       "expect": {
         "lua": "TidesAHColor(3)",
         "equals": "green"
+      }
+    },
+    {
+      "hover": {
+        "text": "Runecloth",
+        "within": "AuctionHouseFrame"
+      },
+      "say": "Hover: the cheapest price from someone else, and by how much you're undercut."
+    },
+    {
+      "expect": {
+        "tooltip": [
+          "cheapest from someone else: 24s each (live search",
+          "Undercut: you ask 25s each, 1s more"
+        ]
+      }
+    },
+    {
+      "world": {
+        "set": {
+          "auctions.7076": [
+            [
+              31000,
+              2
+            ],
+            [
+              29000,
+              1
+            ]
+          ]
+        }
+      },
+      "say": "Someone lists Essence of Earth for 2g 90s, under your 3g."
+    },
+    {
+      "run": "C_AuctionHouse.SendSearchQuery(C_AuctionHouse.MakeItemKey(7076), {}, true)",
+      "say": "Any search of an item you have up (clicking it in the AH) refreshes its live price."
+    },
+    {
+      "wait": 1
+    },
+    {
+      "expect": {
+        "lua": "TidesAH(3) .. ' ' .. TidesAHColor(3)",
+        "equals": "2g 90s red"
       }
     },
     {
@@ -217,7 +265,7 @@
     {
       "expect": {
         "lua": "(function() local r = AuctionTidesDB.realms[next(AuctionTidesDB.realms)] return #r.scans .. ' ' .. r.scans[#r.scans][2] end)()",
-        "equals": "2 quick"
+        "equals": "2 search"
       }
     },
     {

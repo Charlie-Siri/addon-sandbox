@@ -825,10 +825,19 @@ end
 Enum.ItemCommodityStatus = { Unknown = 0, Item = 1, Commodity = 2 }
 local REPLICATE_THROTTLE = 15 * 60
 local function IsCommodity(id) return ItemRec(id).stack > 1 end
+-- With client.ownAuctionsListed, your unsold ownedAuctions are on sale too (as on the real AH): searches list them,
+-- marked as yours (numOwnerItems / containsOwnerItem), and browse prices include them.
 local function Listings(id)
     local list = S.world.auctions[id] or {}
     local copy = {}
     for _, l in ipairs(list) do copy[#copy + 1] = { unitPrice = l[1], quantity = l[2] } end
+    if S.world.client and S.world.client.ownAuctionsListed then
+        for _, o in ipairs(S.world.ownedAuctions or {}) do
+            if o.item == id and not o.sold and o.unitPrice then
+                copy[#copy + 1] = { unitPrice = o.unitPrice, quantity = o.quantity or 1, mine = o.quantity or 1 }
+            end
+        end
+    end
     table.sort(copy, function(a, b) return a.unitPrice < b.unitPrice end)
     return copy
 end
@@ -907,8 +916,13 @@ local function BrowseEntry(id)
     if #list == 0 then return nil end
     local total = 0
     for _, l in ipairs(list) do total = total + l.quantity end
-    return { itemKey = C_AuctionHouse.MakeItemKey(id), totalQuantity = total, minPrice = list[1].unitPrice,
-        containsOwnerItem = false, containsAccountItem = false }
+    -- client.browseStale[id]: the browse list's cached cheapest price, behind what a search of the item shows.
+    local staleMap = S.world.client and S.world.client.browseStale
+    local stale = staleMap and (staleMap[id] or staleMap[tostring(id)])
+    local own = false
+    for _, l in ipairs(list) do if l.mine then own = true end end
+    return { itemKey = C_AuctionHouse.MakeItemKey(id), totalQuantity = total, minPrice = stale or list[1].unitPrice,
+        containsOwnerItem = own, containsAccountItem = false }
 end
 local function DeliverBrowse(results)
     browse = results
@@ -961,7 +975,7 @@ function C_AuctionHouse.GetCommoditySearchResultInfo(id, index)
     local l = commodityResults[id] and commodityResults[id][index]
     if not l then return nil end
     return { itemID = id, quantity = l.quantity, unitPrice = l.unitPrice, auctionID = l.auctionID, owners = {},
-        totalNumberOfOwners = 1, timeLeftSeconds = 43200, numOwnerItems = 0, containsOwnerItem = false,
+        totalNumberOfOwners = 1, timeLeftSeconds = 43200, numOwnerItems = l.mine or 0, containsOwnerItem = l.mine ~= nil,
         containsAccountItem = false }
 end
 function C_AuctionHouse.HasFullCommoditySearchResults() return true end
@@ -971,7 +985,7 @@ function C_AuctionHouse.GetItemSearchResultInfo(key, index)
     local l = key and itemResults[key.itemID] and itemResults[key.itemID][index]
     if not l then return nil end
     return { itemKey = key, owners = {}, totalNumberOfOwners = 1, timeLeft = 3, auctionID = l.auctionID,
-        quantity = l.quantity, itemLink = ItemLink(ItemRec(key.itemID)), containsOwnerItem = false, containsAccountItem = false,
+        quantity = l.quantity, itemLink = ItemLink(ItemRec(key.itemID)), containsOwnerItem = l.mine ~= nil, containsAccountItem = false,
         containsSocketedItem = false, minBid = 0, bidAmount = 0, buyoutAmount = l.unitPrice * l.quantity,
         timeLeftSeconds = 43200 }
 end

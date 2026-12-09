@@ -3,7 +3,9 @@
 export interface WorldItem { name: string; quality?: number; sellPrice?: number; icon?: number; stack?: number; classID?: number; reagent?: boolean }
 export interface World {
   client: { version: string; build: string; interface: number; locale: string; itemsCached?: boolean; itemLoadDelay?: number; autoLoot?: boolean; ahNoThrottle?: boolean;
-    depositRates?: [number, number, number] };   // AH deposit per duration (12/24/48 h) as a share of the vendor price
+    depositRates?: [number, number, number];   // AH deposit per duration (12/24/48 h) as a share of the vendor price
+    ownAuctionsListed?: boolean;               // your unsold ownedAuctions show in searches (marked yours) and browse prices
+    browseStale?: Record<string, number> };    // itemID -> the browse list's cached (lagging) cheapest price
   player: { name: string; realm: string; class: string; race: string; faction: string; level: number; money: number; zone: string; subZone: string; inCombat: boolean; guid?: string };
   target?: { name: string; level: number } | null;
   items: Record<string, WorldItem>;
