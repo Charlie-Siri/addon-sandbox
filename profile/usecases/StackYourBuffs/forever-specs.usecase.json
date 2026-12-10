@@ -1,0 +1,125 @@
+{
+  "title": "Roles from specs, as on WoW Forever",
+  "summary": "WoW Forever has retail-style specs instead of talent tabs. Stack Your Buffs reads your spec and inspects the group's, so a Protection paladin is the tank (and gets Thorns) even when nobody set group roles.",
+  "addons": [
+    "StackYourBuffs"
+  ],
+  "setup": {
+    "world": {
+      "base": "default",
+      "set": {
+        "client.specs": true,
+        "player.zone": "The Barrens",
+        "player.subZone": "The Crossroads",
+        "player.talents": [
+          0,
+          11,
+          40
+        ],
+        "auras": [
+          {
+            "spellId": 9885,
+            "remaining": 1700
+          }
+        ],
+        "party": [
+          {
+            "name": "Bramm",
+            "class": "PALADIN",
+            "talents": [
+              5,
+              31,
+              15
+            ],
+            "auras": [
+              {
+                "spellId": 9885,
+                "remaining": 1500
+              }
+            ]
+          },
+          {
+            "name": "Seylin",
+            "class": "MAGE",
+            "talents": [
+              10,
+              31,
+              0
+            ],
+            "auras": [
+              {
+                "spellId": 9885,
+                "remaining": 1500
+              }
+            ]
+          },
+          {
+            "name": "Thalia",
+            "class": "PRIEST",
+            "talents": [
+              21,
+              30,
+              0
+            ],
+            "auras": [
+              {
+                "spellId": 9885,
+                "remaining": 1600
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "wait": 5
+  },
+  "steps": [
+    {
+      "wait": 6
+    },
+    {
+      "say": "No talent tabs on this client, only specs. Nobody set group roles. Stack Your Buffs inspects everyone's spec.",
+      "run": "SlashCmdList.STACKYOURBUFFS('roles')"
+    },
+    {
+      "expect": {
+        "chat": "Bramm tank (spec Protection)"
+      }
+    },
+    {
+      "expect": {
+        "chat": "healer (your spec Restoration)"
+      }
+    },
+    {
+      "expect": {
+        "chat": "Thalia healer (spec Holy)"
+      }
+    },
+    {
+      "expect": {
+        "chat": "Seylin damage"
+      }
+    },
+    {
+      "hover": {
+        "frame": "StackYourBuffsButton1"
+      },
+      "say": "So Thorns goes to Bramm, the Protection paladin."
+    },
+    {
+      "expect": {
+        "tooltip": [
+          "Thorns",
+          "Bramm: Missing",
+          "For the tank: Bramm (spec Protection)"
+        ]
+      }
+    },
+    {
+      "expect": {
+        "lua": "StackYourBuffsCharDB.roles ~= nil"
+      }
+    }
+  ]
+}

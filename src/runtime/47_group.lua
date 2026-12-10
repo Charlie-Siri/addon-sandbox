@@ -654,16 +654,94 @@ function GetTalentTabInfo(tab, isInspect)
     return names[tab] or ("Tree " .. tostring(tab)), 132222, points, (names[tab] or ""):gsub("%s", "")
 end
 
+-- client.specs = true: talents the WoW Forever way (its talent window is retail's Blizzard_PlayerSpells): no
+-- GetTalentTabInfo/GetNumTalentTabs and no global GetSpecialization; specs come from C_SpecializationInfo for you,
+-- GetInspectSpecialization for an inspected member, GetSpecializationInfoByID/GetSpecializationRoleByID for any id
+-- (retail ids and roles: Feral 103 says DAMAGER, as in retail). A member's spec is `spec` (an id) or, failing that,
+-- the tree with the most `talents` points.
+local SPEC_IDS = {
+    WARRIOR = { 71, 72, 73 }, PALADIN = { 65, 66, 70 }, PRIEST = { 256, 257, 258 }, DRUID = { 102, 103, 105 },
+    SHAMAN = { 262, 263, 264 }, MAGE = { 62, 63, 64 }, WARLOCK = { 265, 266, 267 }, ROGUE = { 259, 260, 261 },
+    HUNTER = { 253, 254, 255 },
+}
+local SPEC_INFO = {}   -- [id] = { name, role, class }
+for class, ids in pairs(SPEC_IDS) do
+    for i, id in ipairs(ids) do
+        local name = (TREES[class] or {})[i] or ("Spec " .. id)
+        if name == "Feral Combat" then name = "Feral" end
+        local role = "DAMAGER"
+        if id == 65 or id == 256 or id == 257 or id == 105 or id == 264 then role = "HEALER" end
+        if id == 66 or id == 73 then role = "TANK" end
+        SPEC_INFO[id] = { name = name, role = role, class = class }
+    end
+end
+local function SpecOf(who)
+    if not who then return 0 end
+    if tonumber(who.spec) then return tonumber(who.spec) end
+    local class = (who.class or "WARRIOR"):upper()
+    local best, tab = 0, nil
+    for i, p in ipairs(who.talents or {}) do if (tonumber(p) or 0) > best then best, tab = tonumber(p), i end end
+    return tab and (SPEC_IDS[class] or {})[tab] or 0
+end
+local classicTalents = { GetTalentTabInfo = GetTalentTabInfo, GetNumTalentTabs = GetNumTalentTabs,
+    GetSpecialization = GetSpecialization, GetSpecializationInfo = GetSpecializationInfo }
+local SpecAPI = {}
+function SpecAPI.GetSpecialization()
+    local id = SpecOf(S.Player())
+    for i, sid in ipairs(SPEC_IDS[(S.Player().class or ""):upper()] or {}) do if sid == id then return i end end
+    return nil
+end
+function SpecAPI.GetSpecializationInfo(index)
+    local id = (SPEC_IDS[(S.Player().class or ""):upper()] or {})[tonumber(index) or 0]
+    local info = id and SPEC_INFO[id]
+    if not info then return nil end
+    return id, info.name, "", 135920, info.role, "PRIMARY"
+end
+function SpecAPI.GetInspectSpecialization(unit)
+    local m = GroupUnit(unit)
+    if not m or m ~= inspected then return 0 end
+    return SpecOf(m)
+end
+function SpecAPI.GetSpecializationInfoByID(id)
+    local info = SPEC_INFO[tonumber(id) or 0]
+    if not info then return nil end
+    return tonumber(id), info.name, "", 135920, info.role, info.class
+end
+function SpecAPI.GetSpecializationRoleByID(id)
+    local info = SPEC_INFO[tonumber(id) or 0]
+    return info and info.role or nil
+end
+local function SyncSpecAPI()
+    local on = S.world.client and S.world.client.specs
+    if on then
+        GetTalentTabInfo, GetNumTalentTabs, GetSpecialization, GetSpecializationInfo = nil, nil, nil, nil
+        C_SpecializationInfo = C_SpecializationInfo or {}
+        C_SpecializationInfo.GetSpecialization = SpecAPI.GetSpecialization
+        C_SpecializationInfo.GetSpecializationInfo = SpecAPI.GetSpecializationInfo
+        GetInspectSpecialization = SpecAPI.GetInspectSpecialization
+        GetSpecializationInfoByID = SpecAPI.GetSpecializationInfoByID
+        GetSpecializationRoleByID = SpecAPI.GetSpecializationRoleByID
+    else
+        for k, v in pairs(classicTalents) do _G[k] = v end
+        if C_SpecializationInfo then
+            C_SpecializationInfo.GetSpecialization, C_SpecializationInfo.GetSpecializationInfo = nil, nil
+        end
+        GetInspectSpecialization, GetSpecializationInfoByID, GetSpecializationRoleByID = nil, nil, nil
+    end
+end
+
 local origSetWorld2, origSetValue2 = S.SetWorld, S.SetWorldValue
-function S.SetWorld(literal) origSetWorld2(literal); RebuildMemberAuras() end
+function S.SetWorld(literal) origSetWorld2(literal); RebuildMemberAuras(); SyncSpecAPI() end
 function S.SetWorldValue(path, literal)
     origSetValue2(path, literal)
+    if tostring(path):match("^client") then SyncSpecAPI() end
     if tostring(path):match("^party") then
         RebuildMemberAuras()
         for i = 1, #Party() do S.FireEvent("UNIT_AURA", "party" .. i, { isFullUpdate = true }) end
     end
 end
 RebuildMemberAuras()
+SyncSpecAPI()
 
 -- Party members' gear (inspect): party[i].equipment = { [17] = itemID }
 local baseInvItem = GetInventoryItemID
