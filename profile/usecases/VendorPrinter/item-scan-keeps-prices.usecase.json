@@ -1,0 +1,100 @@
+{
+  "title": "Scan items after a full scan keeps the prices",
+  "summary": "The AH's quick batch search leaves out many items that are listed (WoW Forever left out 490 of 778 a full scan had just priced). Scan items used to wipe the AH price of every item missing from it, so crafts showed 'no AH price' right after a full scan. Now a missing item keeps its price, and a full scan from the last 15 minutes beats the quick search's price.",
+  "addons": [
+    "VendorPrinter"
+  ],
+  "setup": {
+    "world": "fixtures/sample.world.json",
+    "savedVariables": {
+      "VendorPrinter": {
+        "account": "fixtures/sample.VendorPrinter.account.lua",
+        "character": "fixtures/sample.VendorPrinter.character.lua"
+      }
+    }
+  },
+  "steps": [
+    {
+      "run": "VendorPrinterDB.settings.scanOnOpen = 'off'\nVendorPrinterDB.ahScanStarted = 0\nVendorPrinterDB.ahMin[2684] = nil\nVendorPrinterDB.ah[2684] = nil"
+    },
+    {
+      "world": {
+        "set": {
+          "client.browseMissing": [
+            2684,
+            2673
+          ],
+          "auctions.2684": [
+            [
+              1070,
+              12
+            ]
+          ]
+        }
+      },
+      "say": "Coyote Steak and its Coyote Meat are listed, but the AH's quick search leaves them out."
+    },
+    {
+      "world": {
+        "open": "ah"
+      }
+    },
+    {
+      "wait": 1
+    },
+    {
+      "slash": "/vp scan",
+      "say": "A full scan prices everything listed."
+    },
+    {
+      "wait": 4
+    },
+    {
+      "expect": {
+        "lua": "VendorPrinterDB.ahMin[2684]",
+        "equals": 1070
+      }
+    },
+    {
+      "expect": {
+        "lua": "VendorPrinterDB.ahMin[2673] ~= nil",
+        "equals": true
+      }
+    },
+    {
+      "slash": "/vp reagents",
+      "say": "Then Scan items: the quick search misses both."
+    },
+    {
+      "wait": 20
+    },
+    {
+      "expect": {
+        "chat": "Item scan done"
+      }
+    },
+    {
+      "expect": {
+        "lua": "VendorPrinterDB.ahMin[2684]",
+        "equals": 1070
+      },
+      "say": "Coyote Steak keeps the full scan's price instead of losing it."
+    },
+    {
+      "expect": {
+        "lua": "VendorPrinterDB.ahMin[2673] ~= nil",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "chat": "kept their last price"
+      }
+    },
+    {
+      "expect": {
+        "noErrors": true
+      }
+    }
+  ]
+}

@@ -911,9 +911,15 @@ end
 function C_AuctionHouse.GetReplicateItemTimeLeft() return 3 end
 function C_AuctionHouse.GetReplicateItemBattlePetInfo() return nil end
 
+local function BrowseMissing(id)
+    local missing = S.world.client and S.world.client.browseMissing
+    if not missing then return false end
+    for _, m in ipairs(missing) do if tonumber(m) == id then return true end end
+    return false
+end
 local function BrowseEntry(id)
     local list = Listings(id)
-    if #list == 0 then return nil end
+    if #list == 0 or BrowseMissing(id) then return nil end   -- client.browseMissing: listed, but browse leaves it out
     local total = 0
     for _, l in ipairs(list) do total = total + l.quantity end
     -- client.browseStale[id]: the browse list's cached cheapest price, behind what a search of the item shows.
