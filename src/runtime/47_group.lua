@@ -6,8 +6,10 @@
 --   enemies = { { id, name, level, health, healthMax, inCombat, nameplate = true, threat = { "player", "party1" },
 --                 dead, marker } }                                                               -> nameplateN
 --   client.addonPings = true   lets addons call C_Ping.SendMacroPing (the live client blocks it, as far as we know)
---   client.noCombatLog = true  no COMBAT_LOG_EVENT_UNFILTERED for addons, as on WoW Forever 1.60 (StrayPing found it
---                              missing in game); CombatLogGetCurrentEventInfo returns nothing
+--   client.noCombatLog = true  no combat log for addons, as on WoW Forever 1.60 (StrayPing found it missing in game):
+--                              CombatLogGetCurrentEventInfo is nil, and an addon registering COMBAT_LOG_EVENT_UNFILTERED
+--                              is blocked (ADDON_ACTION_FORBIDDEN, the "only available to the Blizzard UI" popup;
+--                              RealDeal 0.2.1 got it at every login), without an error, so pcall doesn't catch it
 -- Host helpers for use cases: SANDBOX.Hit(from, to, amount), SANDBOX.Ping(unit, kind)
 local S = SANDBOX
 local host = S.host
@@ -277,9 +279,33 @@ local function FireCombatLog(ev)
     S.FireEvent("COMBAT_LOG_EVENT_UNFILTERED")
     currentEvent = nil
 end
-function CombatLogGetCurrentEventInfo()
+local function GetCurrentEventInfo()
     if not currentEvent then return nil end
     return unpack(currentEvent, 1, currentEvent.n)
+end
+CombatLogGetCurrentEventInfo = GetCurrentEventInfo
+local function SyncCombatLogAPI()
+    CombatLogGetCurrentEventInfo = (not NoCombatLog()) and GetCurrentEventInfo or nil
+end
+
+-- Blocked actions addons tried: { addon, action } (use cases check SANDBOX.forbidden).
+S.forbidden = S.forbidden or {}
+local function AddonOnStack()
+    return (debugstack(2) or ""):match("Interface/AddOns/([^/]+)/")
+end
+function S.Forbid(addon, action, why)
+    S.forbidden[#S.forbidden + 1] = { addon = addon, action = action }
+    S.FireEvent("ADDON_ACTION_FORBIDDEN", addon, action)
+    host.warn(("%s has been blocked from an action only available to the Blizzard UI: %s%s"):format(addon, action,
+        why and (" (" .. why .. ")") or ""))
+end
+-- Frame:RegisterEvent asks: may the calling addon register this event?
+function S.EventForbidden(event)
+    if event ~= "COMBAT_LOG_EVENT_UNFILTERED" or not NoCombatLog() then return false end
+    local addon = AddonOnStack()
+    if not addon then return false end
+    S.Forbid(addon, "RegisterEvent(\"COMBAT_LOG_EVENT_UNFILTERED\")", "no combat log for addons: client.noCombatLog")
+    return true
 end
 
 local function Flags(r)
@@ -376,9 +402,7 @@ end
 C_Ping = C_Ping or {}
 function C_Ping.SendMacroPing(kind, target)
     if not S.world.client.addonPings then
-        local addon = CallingAddon()
-        S.FireEvent("ADDON_ACTION_FORBIDDEN", addon, "C_Ping.SendMacroPing()")
-        host.warn(("%s was blocked from C_Ping.SendMacroPing() (a hardware event is needed; set client.addonPings to allow it)"):format(addon))
+        S.Forbid(CallingAddon(), "C_Ping.SendMacroPing()", "a hardware event is needed; set client.addonPings to allow it")
         return
     end
     S.Ping(target, type(kind) == "string" and kind or "attack")
@@ -474,12 +498,14 @@ end
 local origSetWorld, origSetValue = S.SetWorld, S.SetWorldValue
 function S.SetWorld(literal)
     origSetWorld(literal)
+    SyncCombatLogAPI()
     plateOf, plateUnits = {}, {}
     RebuildPlates()
     if S.loggedIn then S.FireEvent("GROUP_ROSTER_UPDATE") end
 end
 function S.SetWorldValue(path, literal)
     origSetValue(path, literal)
+    SyncCombatLogAPI()
     local root = tostring(path):match("^[^%.]+")
     if root == "enemies" then
         local before = {}

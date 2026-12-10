@@ -1005,10 +1005,12 @@ end
 
 function Frame:RegisterEvent(event)
     if type(event) ~= "string" then error("Usage: Frame:RegisterEvent(\"event\")", 2) end
+    if S.EventForbidden and S.EventForbidden(event) then return end
     RegisterEvent(State(self), event)
     return true
 end
 function Frame:RegisterUnitEvent(event, unit1, unit2)
+    if S.EventForbidden and S.EventForbidden(event) then return end
     local s = State(self)
     RegisterEvent(s, event)
     s.unitFilter = s.unitFilter or {}

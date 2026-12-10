@@ -73,6 +73,13 @@
       }
     },
     {
+      "say": "Logging in doesn't trip WoW's \"blocked from an action only available to the Blizzard UI\" popup: Real Deal never asks for the combat log.",
+      "expect": {
+        "lua": "#SANDBOX.forbidden",
+        "equals": 0
+      }
+    },
+    {
       "say": "You're fighting Emperor Thaurissan. He goes down.",
       "run": "SANDBOX.Hit('player', 'enemy:1', 3000)"
     },
@@ -229,6 +236,12 @@
     {
       "expect": {
         "noErrors": true
+      }
+    },
+    {
+      "expect": {
+        "lua": "#SANDBOX.forbidden",
+        "equals": 0
       }
     }
   ]
