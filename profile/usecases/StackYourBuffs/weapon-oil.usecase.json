@@ -1,0 +1,224 @@
+{
+  "title": "Put your weapon oil on",
+  "summary": "Wizard Oil (or a sharpening stone, a weightstone, mana oil) in your bags but not on your weapon: an icon reminds you out in the world and in dungeons, never in town, and one click applies it.",
+  "addons": [
+    "StackYourBuffs"
+  ],
+  "setup": {
+    "world": {
+      "base": "default",
+      "set": {
+        "player.zone": "Orgrimmar",
+        "player.subZone": "The Drag",
+        "player.resting": true,
+        "items.99001": {
+          "name": "Staff of the Glade",
+          "quality": 3,
+          "classID": 2,
+          "subclassID": 10,
+          "equipLoc": "INVTYPE_2HWEAPON",
+          "icon": 135146,
+          "stack": 1
+        },
+        "items.20750": {
+          "name": "Wizard Oil",
+          "quality": 1,
+          "classID": 0,
+          "minLevel": 45,
+          "icon": 134727,
+          "stack": 5,
+          "use": {
+            "enchant": {
+              "duration": 1800,
+              "id": 2628
+            }
+          }
+        },
+        "items.2862": {
+          "name": "Rough Sharpening Stone",
+          "quality": 1,
+          "classID": 0,
+          "minLevel": 1,
+          "icon": 135248,
+          "stack": 20,
+          "use": {
+            "enchant": {
+              "duration": 1800,
+              "id": 40
+            }
+          }
+        },
+        "equipment": {
+          "16": 99001
+        },
+        "bags.0": {
+          "size": 16,
+          "slots": {
+            "1": {
+              "id": 20750,
+              "count": 2
+            },
+            "2": {
+              "id": 2862,
+              "count": 3
+            }
+          }
+        },
+        "auras": [
+          {
+            "spellId": 9885,
+            "remaining": 1700
+          },
+          {
+            "spellId": 9910,
+            "remaining": 590
+          }
+        ]
+      }
+    },
+    "wait": 3
+  },
+  "steps": [
+    {
+      "say": "Koda is in Orgrimmar with Wizard Oil in the bags and nothing on the staff. In town, no reminder: oil lasts 30 minutes, so it waits until you head out.",
+      "hold": 2
+    },
+    {
+      "expect": {
+        "hidden": {
+          "frame": "StackYourBuffsButton1"
+        }
+      }
+    },
+    {
+      "world": {
+        "set": {
+          "player.zone": "Durotar",
+          "player.subZone": "Razor Hill",
+          "player.resting": false
+        }
+      },
+      "say": "Out in the open world..."
+    },
+    {
+      "wait": 2
+    },
+    {
+      "expect": {
+        "shown": {
+          "frame": "StackYourBuffsButton1"
+        }
+      }
+    },
+    {
+      "hover": {
+        "frame": "StackYourBuffsButton1"
+      },
+      "say": "...the oil icon shows. For a druid it picks the Wizard Oil, never the Sharpening Stone (it doesn't fit a staff)."
+    },
+    {
+      "expect": {
+        "tooltip": [
+          "Weapon oil or stone (main hand)",
+          "Missing",
+          "Wizard Oil"
+        ]
+      }
+    },
+    {
+      "click": {
+        "frame": "StackYourBuffsButton1"
+      },
+      "say": "One click puts it on the staff."
+    },
+    {
+      "wait": 2
+    },
+    {
+      "expect": {
+        "lua": "(select(1, GetWeaponEnchantInfo()))",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "lua": "GetItemCount(20750)",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "lua": "GetItemCount(2862)",
+        "equals": 3
+      }
+    },
+    {
+      "expect": {
+        "hidden": {
+          "frame": "StackYourBuffsButton1"
+        }
+      }
+    },
+    {
+      "world": {
+        "set": {
+          "weaponEnchants": {},
+          "player.zone": "Blackrock Depths",
+          "player.subZone": "",
+          "player.instance": {
+            "name": "Blackrock Depths",
+            "type": "party",
+            "instanceID": 230
+          }
+        }
+      },
+      "say": "Later, inside a dungeon, the oil wears off."
+    },
+    {
+      "wait": 3
+    },
+    {
+      "expect": {
+        "chat": "Weapon oil or stone (main hand)"
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "frame": "StackYourBuffsButton1"
+        }
+      },
+      "say": "The reminder is back in the dungeon too, with the last Wizard Oil.",
+      "hold": 2
+    },
+    {
+      "world": {
+        "set": {
+          "bags.0": {
+            "size": 16,
+            "slots": {
+              "2": {
+                "id": 2862,
+                "count": 3
+              }
+            }
+          }
+        }
+      },
+      "say": "No more oil in the bags (and the stone doesn't fit a staff): nothing to remind."
+    },
+    {
+      "run": "SANDBOX.FireEvent('BAG_UPDATE_DELAYED')"
+    },
+    {
+      "wait": 2
+    },
+    {
+      "expect": {
+        "hidden": {
+          "frame": "StackYourBuffsButton1"
+        }
+      }
+    }
+  ]
+}
