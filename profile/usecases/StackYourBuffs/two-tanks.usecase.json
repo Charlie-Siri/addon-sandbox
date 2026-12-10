@@ -1,0 +1,174 @@
+{
+  "title": "Thorns for every tank",
+  "summary": "With two tanks in the group (common in raids), Thorns is suggested for each of them, one after the other, not just the main tank.",
+  "addons": [
+    "StackYourBuffs"
+  ],
+  "setup": {
+    "world": {
+      "base": "default",
+      "set": {
+        "player.zone": "The Barrens",
+        "player.subZone": "The Crossroads",
+        "auras": [
+          {
+            "spellId": 9885,
+            "remaining": 1700
+          }
+        ],
+        "party": [
+          {
+            "name": "Gorrak",
+            "class": "WARRIOR",
+            "talents": [
+              5,
+              5,
+              31
+            ],
+            "auras": [
+              {
+                "spellId": 9885,
+                "remaining": 1500
+              }
+            ]
+          },
+          {
+            "name": "Bramm",
+            "class": "PALADIN",
+            "talents": [
+              5,
+              31,
+              0
+            ],
+            "auras": [
+              {
+                "spellId": 9885,
+                "remaining": 1500
+              }
+            ]
+          },
+          {
+            "name": "Seylin",
+            "class": "MAGE",
+            "talents": [
+              10,
+              31,
+              0
+            ],
+            "auras": [
+              {
+                "spellId": 9885,
+                "remaining": 1500
+              }
+            ]
+          },
+          {
+            "name": "Thalia",
+            "class": "PRIEST",
+            "talents": [
+              21,
+              30,
+              0
+            ],
+            "auras": [
+              {
+                "spellId": 9885,
+                "remaining": 1600
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "wait": 4
+  },
+  "steps": [
+    {
+      "say": "Two tanks in the group: Gorrak (Protection warrior) and Bramm (Protection paladin). Everyone has Mark of the Wild, so the only icon is Thorns.",
+      "at": {
+        "frame": "StackYourBuffsButton1"
+      }
+    },
+    {
+      "hover": {
+        "frame": "StackYourBuffsButton1"
+      },
+      "say": "Its tooltip names both tanks and why each one counts."
+    },
+    {
+      "expect": {
+        "tooltip": [
+          "Thorns",
+          "For the tanks:",
+          "Gorrak",
+          "Bramm"
+        ]
+      }
+    },
+    {
+      "click": {
+        "frame": "StackYourBuffsButton1"
+      },
+      "say": "First click: Thorns on the first tank."
+    },
+    {
+      "wait": 2
+    },
+    {
+      "hover": {
+        "frame": "StackYourBuffsButton1"
+      },
+      "say": "The icon stays for the other tank."
+    },
+    {
+      "expect": {
+        "tooltip": [
+          "Missing",
+          "For the tanks:"
+        ]
+      }
+    },
+    {
+      "click": {
+        "frame": "StackYourBuffsButton1"
+      },
+      "say": "Second click: Thorns on the second tank."
+    },
+    {
+      "wait": 2
+    },
+    {
+      "expect": {
+        "lua": "(function() local n = 0 for _, u in ipairs({'party1', 'party2'}) do for i = 1, 40 do local a = C_UnitAuras.GetAuraDataByIndex(u, i) if not a then break end if a.spellId == 9910 then n = n + 1 end end end return n end)()",
+        "equals": 2
+      }
+    },
+    {
+      "expect": {
+        "lua": "(function() for _, u in ipairs({'party3', 'party4'}) do for i = 1, 40 do local a = C_UnitAuras.GetAuraDataByIndex(u, i) if not a then break end if a.spellId == 9910 then return false end end end return C_UnitAuras.GetPlayerAuraBySpellID(9910) == nil end)()"
+      }
+    },
+    {
+      "expect": {
+        "hidden": {
+          "frame": "StackYourBuffsButton1"
+        }
+      },
+      "say": "Both tanks have Thorns; the mage, the priest and you don't need it. The bar is empty.",
+      "hold": 3
+    },
+    {
+      "run": "SlashCmdList.STACKYOURBUFFS('roles')"
+    },
+    {
+      "expect": {
+        "chat": "Gorrak tank"
+      }
+    },
+    {
+      "expect": {
+        "chat": "Bramm tank"
+      }
+    }
+  ]
+}
