@@ -1,0 +1,305 @@
+{
+  "title": "Healing a raid: flask and Mana Oil",
+  "summary": "In a raid, a healer gets a DRINK icon for Flask of Distilled Wisdom, a tip that Lesser Mana Oil beats Wizard Oil for mana, and a loud warning at the ready check if either is missing. Your role comes from your gear, since Forever's specs don't say.",
+  "addons": [
+    "StackYourBuffs"
+  ],
+  "setup": {
+    "world": {
+      "base": "default",
+      "set": {
+        "player.zone": "Hyjal Summit",
+        "player.subZone": "",
+        "player.resting": false,
+        "player.instance": {
+          "name": "Hyjal Summit",
+          "type": "raid",
+          "instanceID": 3002
+        },
+        "items.99001": {
+          "name": "Staff of the Glade",
+          "quality": 3,
+          "classID": 2,
+          "subclassID": 10,
+          "equipLoc": "INVTYPE_2HWEAPON",
+          "icon": 135146,
+          "stack": 1
+        },
+        "items.20750": {
+          "name": "Wizard Oil",
+          "quality": 1,
+          "classID": 0,
+          "minLevel": 45,
+          "icon": 134727,
+          "stack": 5,
+          "use": {
+            "enchant": {
+              "duration": 1800,
+              "id": 2627
+            }
+          }
+        },
+        "items.13511": {
+          "name": "Flask of Distilled Wisdom",
+          "quality": 1,
+          "classID": 0,
+          "minLevel": 50,
+          "icon": 134877,
+          "stack": 1,
+          "use": {
+            "aura": 17627
+          }
+        },
+        "spells.17627": {
+          "name": "Distilled Wisdom",
+          "icon": 134877,
+          "aura": 7200,
+          "known": false,
+          "tooltip": "Increases maximum mana by 2000."
+        },
+        "equipment": {
+          "16": 99001
+        },
+        "bags.0": {
+          "size": 16,
+          "slots": {
+            "1": {
+              "id": 20750,
+              "count": 2
+            },
+            "2": {
+              "id": 13511,
+              "count": 1
+            }
+          }
+        },
+        "auras": [
+          {
+            "spellId": 9885,
+            "remaining": 1700
+          },
+          {
+            "spellId": 9910,
+            "remaining": 590
+          }
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "run": "GetSpellBonusHealing = function() return 640 end; GetSpellBonusDamage = function() return 110 end"
+    },
+    {
+      "wait": 3
+    },
+    {
+      "say": "Koda zones into Hyjal Summit in healing gear (+640 healing, +110 spell damage), so Stack Your Buffs treats Koda as a healer. Two icons: the flask and the weapon oil.",
+      "at": {
+        "frame": "StackYourBuffsButton1"
+      },
+      "hold": 2
+    },
+    {
+      "expect": {
+        "lua": "StackYourBuffsButton1.text:GetText()",
+        "equals": "DRINK"
+      }
+    },
+    {
+      "expect": {
+        "lua": "StackYourBuffsButton2.text:GetText()",
+        "equals": "APPLY"
+      }
+    },
+    {
+      "expect": {
+        "chat": "Healer tip: Lesser Mana Oil (+8 mana every 5 s) does more for your mana than Wizard Oil."
+      }
+    },
+    {
+      "hover": {
+        "frame": "StackYourBuffsButton2"
+      },
+      "say": "The only oil in the bags is Wizard Oil. It still works, but the tooltip says what healers should bring."
+    },
+    {
+      "expect": {
+        "tooltip": [
+          "Weapon oil or stone (main hand)",
+          "Missing",
+          "Healing? Lesser Mana Oil (+8 mana every 5 s) does more for your mana than Wizard Oil.",
+          "Left-click: apply Wizard Oil"
+        ]
+      }
+    },
+    {
+      "hover": {
+        "frame": "StackYourBuffsButton1"
+      },
+      "say": "The flask icon drinks the best flask in the bags for a healer: Distilled Wisdom, +2,000 max mana."
+    },
+    {
+      "expect": {
+        "tooltip": [
+          "Flask (in raids)",
+          "Missing",
+          "Left-click: drink Flask of Distilled Wisdom (x1): +2,000 max mana for 2 h, kept through death"
+        ]
+      }
+    },
+    {
+      "run": "SANDBOX.FireEvent('READY_CHECK', 'Kobyto', 35)",
+      "say": "The raid leader starts a ready check before the boss. Koda has no flask and no oil on: a loud warning."
+    },
+    {
+      "wait": 1
+    },
+    {
+      "expect": {
+        "chat": "Ready check: no flask, no weapon oil. Click the flask icon to drink Flask of Distilled Wisdom; click the oil icon to apply Wizard Oil."
+      }
+    },
+    {
+      "click": {
+        "frame": "StackYourBuffsButton1"
+      },
+      "say": "One click drinks the flask..."
+    },
+    {
+      "wait": 1.5
+    },
+    {
+      "expect": {
+        "lua": "C_UnitAuras.GetPlayerAuraBySpellID(17627) ~= nil"
+      }
+    },
+    {
+      "expect": {
+        "lua": "GetItemCount(13511)",
+        "equals": 0
+      }
+    },
+    {
+      "click": {
+        "frame": "StackYourBuffsButton1"
+      },
+      "say": "...and the next click puts the oil on."
+    },
+    {
+      "wait": 2
+    },
+    {
+      "expect": {
+        "lua": "(select(1, GetWeaponEnchantInfo()))",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "hidden": {
+          "frame": "StackYourBuffsButton1"
+        }
+      }
+    },
+    {
+      "run": "SANDBOX.FireEvent('START_PLAYER_COUNTDOWN', 'Player-1', 10, 10)",
+      "say": "The pull timer starts: everything is on, so no warning."
+    },
+    {
+      "wait": 1
+    },
+    {
+      "expect": {
+        "lua": "StackYourBuffsLog and table.concat(StackYourBuffsLog.lines, '\\n'):find('Pull check %(pull, HEALER%): all set') ~= nil"
+      }
+    },
+    {
+      "world": {
+        "set": {
+          "auras": [
+            {
+              "spellId": 9885,
+              "remaining": 1700
+            },
+            {
+              "spellId": 9910,
+              "remaining": 590
+            }
+          ],
+          "weaponEnchants": {},
+          "bags.0": {
+            "size": 16,
+            "slots": {}
+          }
+        }
+      },
+      "say": "A later raid night: the flask and the oil are gone, and the bags hold neither."
+    },
+    {
+      "run": "SANDBOX.FireEvent('BAG_UPDATE_DELAYED')"
+    },
+    {
+      "wait": 12
+    },
+    {
+      "expect": {
+        "lua": "StackYourBuffsButton1.text:GetText()",
+        "equals": "NO FLASK"
+      }
+    },
+    {
+      "expect": {
+        "lua": "StackYourBuffsButton2.text:GetText()",
+        "equals": "NO OIL"
+      }
+    },
+    {
+      "hover": {
+        "frame": "StackYourBuffsButton1"
+      },
+      "say": "Nothing to click now: the icons say what to bring."
+    },
+    {
+      "expect": {
+        "tooltip": [
+          "No flask on you, and none in your bags.",
+          "Healers drink Flask of Distilled Wisdom (+2,000 max mana)."
+        ]
+      }
+    },
+    {
+      "hover": {
+        "frame": "StackYourBuffsButton2"
+      }
+    },
+    {
+      "expect": {
+        "tooltip": [
+          "No oil on your weapon, and none in your bags.",
+          "Healers: bring Lesser Mana Oil (+8 mana every 5 s)."
+        ]
+      }
+    },
+    {
+      "world": {
+        "set": {
+          "player.zone": "Durotar",
+          "player.subZone": "Razor Hill",
+          "player.instance": null
+        }
+      },
+      "say": "Outside the raid, neither of them nags."
+    },
+    {
+      "wait": 2
+    },
+    {
+      "expect": {
+        "hidden": {
+          "frame": "StackYourBuffsButton1"
+        }
+      }
+    }
+  ]
+}
