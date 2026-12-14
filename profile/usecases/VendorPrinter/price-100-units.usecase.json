@@ -1,0 +1,106 @@
+{
+  "title": "A cheap bait listing barely moves the 100-unit price",
+  "summary": "Besides its own depth price (cheapest 20 units by default), a scan saves the average price of the cheapest 100 units of every item, for RaidRations to read. One unit listed far below the market hardly changes it.",
+  "addons": [
+    "VendorPrinter"
+  ],
+  "setup": {
+    "world": "fixtures/sample.world.json",
+    "savedVariables": {
+      "VendorPrinter": {
+        "account": "fixtures/sample.VendorPrinter.account.lua",
+        "character": "fixtures/sample.VendorPrinter.character.lua"
+      }
+    }
+  },
+  "steps": [
+    {
+      "run": "VendorPrinterDB.settings.scanOnOpen = 'off'\nVendorPrinterDB.ahScanStarted = 0\nVendorPrinterDB.ah100 = nil"
+    },
+    {
+      "world": {
+        "set": {
+          "auctions.2684": [
+            [
+              100,
+              1
+            ],
+            [
+              1000,
+              99
+            ],
+            [
+              5000,
+              50
+            ]
+          ],
+          "auctions.2673": [
+            [
+              300,
+              30
+            ],
+            [
+              500,
+              10
+            ]
+          ]
+        }
+      },
+      "say": "Coyote Steak: one listed at 1s as bait, 99 at 10s, 50 more at 50s. Coyote Meat: only 40 listed in total."
+    },
+    {
+      "world": {
+        "open": "ah"
+      }
+    },
+    {
+      "wait": 1
+    },
+    {
+      "slash": "/vp scan",
+      "say": "A full scan."
+    },
+    {
+      "wait": 4
+    },
+    {
+      "expect": {
+        "lua": "VendorPrinterDB.ahMin[2684]",
+        "equals": 100
+      }
+    },
+    {
+      "say": "The 100-unit average: the bait unit plus 99 at 10s, so 9s 91c.",
+      "expect": {
+        "lua": "VendorPrinterDB.ah100[2684]",
+        "equals": 991
+      }
+    },
+    {
+      "expect": {
+        "lua": "VendorPrinterDB.ah100Units[2684]",
+        "equals": 100
+      }
+    },
+    {
+      "say": "Vendor Printer's own depth price (20 units) is unchanged by this.",
+      "expect": {
+        "lua": "VendorPrinterDB.ah[2684]",
+        "equals": 955
+      }
+    },
+    {
+      "say": "Fewer than 100 listed: the average covers all 40.",
+      "expect": {
+        "lua": "VendorPrinterDB.ah100[2673]",
+        "equals": 350
+      }
+    },
+    {
+      "expect": {
+        "lua": "VendorPrinterDB.ah100Units[2673]",
+        "equals": 40
+      }
+    }
+  ]
+}
