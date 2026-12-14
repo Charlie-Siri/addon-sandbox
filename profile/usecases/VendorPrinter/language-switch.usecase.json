@@ -1,0 +1,101 @@
+{
+  "title": "Changing the game language doesn't list recipes twice",
+  "summary": "The game translates profession names, so after switching to Spanish the Cooking window says Cocina. Vendor Printer recognises it as the same profession and keeps one copy, in the current language.",
+  "addons": [
+    "VendorPrinter"
+  ],
+  "setup": {
+    "world": "fixtures/sample.world.json",
+    "savedVariables": {
+      "VendorPrinter": {
+        "account": "fixtures/sample.VendorPrinter.account.lua",
+        "character": "fixtures/sample.VendorPrinter.character.lua"
+      }
+    }
+  },
+  "steps": [
+    {
+      "say": "Cooking was recorded in English. Now the game is switched to Spanish: the profession is called Cocina and Coyote Steak is Filete de coyote.",
+      "run": "local w = SANDBOX.world.professions; w['Cocina'] = w['Cooking']; w['Cooking'] = nil; for _, r in pairs(w['Cocina'].recipes) do if r.name == 'Coyote Steak' then r.name = 'Filete de coyote' end end"
+    },
+    {
+      "say": "Open the Cocina window: Vendor Printer reads it as usual.",
+      "run": "SANDBOX.OpenProfession('Cocina')"
+    },
+    {
+      "wait": 2
+    },
+    {
+      "expect": {
+        "lua": "(function() local n = 0 for _ in pairs(VendorPrinterCharDB.professions) do n = n + 1 end return n end)()",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "lua": "next(VendorPrinterCharDB.professions)",
+        "equals": "Cocina"
+      }
+    },
+    {
+      "run": "C_TradeSkillUI.CloseTradeSkill()"
+    },
+    {
+      "say": "Open the list on the AH sale tab: the recipe is there once, under its Spanish name.",
+      "slash": "/vp"
+    },
+    {
+      "click": {
+        "text": "AH sale"
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "Filete de coyote"
+        }
+      }
+    },
+    {
+      "expect": {
+        "hidden": {
+          "text": "Coyote Steak"
+        }
+      }
+    },
+    {
+      "say": "Back to English, open Cooking again.",
+      "run": "local w = SANDBOX.world.professions; w['Cooking'] = w['Cocina']; w['Cocina'] = nil; for _, r in pairs(w['Cooking'].recipes) do if r.name == 'Filete de coyote' then r.name = 'Coyote Steak' end end; SANDBOX.OpenProfession('Cooking')"
+    },
+    {
+      "wait": 2
+    },
+    {
+      "expect": {
+        "lua": "(function() local n = 0 for _ in pairs(VendorPrinterCharDB.professions) do n = n + 1 end return n end)()",
+        "equals": 1
+      }
+    },
+    {
+      "expect": {
+        "lua": "VendorPrinterCharDB.professions.Cooking.skillLineID",
+        "equals": 185
+      }
+    },
+    {
+      "say": "Still one copy, now in English again.",
+      "expect": {
+        "shown": {
+          "text": "Coyote Steak"
+        }
+      }
+    },
+    {
+      "expect": {
+        "hidden": {
+          "text": "Filete de coyote"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,220 @@
+{
+  "title": "Don't raid with a trinket that gives no stats",
+  "summary": "Walk into a raid still wearing the Argent Dawn Commission and Stack Your Buffs warns you loudly, shows a SWAP icon, and reminds you again at the ready check.",
+  "addons": [
+    "StackYourBuffs"
+  ],
+  "setup": {
+    "world": {
+      "base": "default",
+      "set": {
+        "player.zone": "Orgrimmar",
+        "player.resting": true,
+        "items.12846": {
+          "name": "Argent Dawn Commission",
+          "quality": 1,
+          "classID": 4,
+          "subclassID": 0,
+          "equipLoc": "INVTYPE_TRINKET",
+          "icon": 133440,
+          "stack": 1
+        },
+        "items.11122": {
+          "name": "Carrot on a Stick",
+          "quality": 2,
+          "classID": 4,
+          "subclassID": 0,
+          "equipLoc": "INVTYPE_TRINKET",
+          "icon": 134010,
+          "stack": 1
+        },
+        "items.272439": {
+          "name": "Serenity Field",
+          "quality": 3,
+          "classID": 4,
+          "subclassID": 0,
+          "equipLoc": "INVTYPE_TRINKET",
+          "icon": 133441,
+          "stack": 1
+        },
+        "items.19288": {
+          "name": "Darkmoon Card: Blue Dragon",
+          "quality": 4,
+          "classID": 4,
+          "subclassID": 0,
+          "equipLoc": "INVTYPE_TRINKET",
+          "icon": 133442,
+          "stack": 1
+        },
+        "equipment": {
+          "13": 12846,
+          "14": 272439
+        }
+      }
+    }
+  },
+  "steps": [
+    {
+      "say": "In Orgrimmar you're wearing the Argent Dawn Commission from your Scourgestone runs. Out here, no warning.",
+      "wait": 2
+    },
+    {
+      "expect": {
+        "hidden": {
+          "text": "SWAP"
+        }
+      }
+    },
+    {
+      "run": "SANDBOX.world.player.zone = 'Hyjal Summit'; SANDBOX.world.player.resting = false; SANDBOX.world.player.instance = { name = 'Hyjal Summit', type = 'raid', instanceID = 3002 }; SANDBOX.FireEvent('PLAYER_ENTERING_WORLD', false, false)",
+      "say": "You zone into the raid with it still on."
+    },
+    {
+      "wait": {
+        "for": {
+          "chat": "Argent Dawn Commission gives no stats."
+        },
+        "timeout": 5
+      }
+    },
+    {
+      "expect": {
+        "chat": "Swap it for a raid trinket before the pull. (It's for Argent Dawn reputation and Scourgestones.)"
+      },
+      "say": "A loud warning in the middle of the screen, with a sound and a chat line..."
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "SWAP"
+        }
+      },
+      "say": "...and a SWAP icon that stays until you change it."
+    },
+    {
+      "hover": {
+        "text": "SWAP"
+      },
+      "hold": 2
+    },
+    {
+      "expect": {
+        "tooltip": [
+          "This trinket gives no stats.",
+          "Argent Dawn Commission (trinket 1): Argent Dawn reputation and Scourgestones",
+          "Swap it for a raid trinket before the pull"
+        ]
+      }
+    },
+    {
+      "run": "SANDBOX.FireEvent('UNIT_AURA', 'player', { isFullUpdate = true }); SANDBOX.FireEvent('BAG_UPDATE', 0)",
+      "say": "The warning comes once, not every time something changes."
+    },
+    {
+      "wait": 1
+    },
+    {
+      "expect": {
+        "lua": "(function() local n = 0 for _, l in ipairs(StackYourBuffsLog.lines) do if l:find('Chat: Argent Dawn Commission gives no stats', 1, true) then n = n + 1 end end return n end)()",
+        "equals": 1
+      }
+    },
+    {
+      "run": "SANDBOX.FireEvent('READY_CHECK', 'Kobyto', 35)",
+      "say": "Still wearing it at the ready check: it's in the ready check warning too."
+    },
+    {
+      "expect": {
+        "chat": "Ready check: Argent Dawn Commission on (no stats), no flask. Swap it for a raid trinket;"
+      }
+    },
+    {
+      "run": "SANDBOX.world.equipment[13] = 19288; SANDBOX.FireEvent('PLAYER_EQUIPMENT_CHANGED', 13, true)",
+      "say": "You put on a real raid trinket: the icon goes away."
+    },
+    {
+      "wait": 1
+    },
+    {
+      "expect": {
+        "hidden": {
+          "text": "SWAP"
+        }
+      }
+    },
+    {
+      "run": "C_Secrets = { ShouldAurasBeSecret = function() return true end }; SANDBOX.world.equipment[14] = 11122; SANDBOX.FireEvent('PLAYER_EQUIPMENT_CHANGED', 14, true)",
+      "say": "Raids often hide buffs from addons. Gear still reads fine, so a Carrot on a Stick slipped on by mistake is caught there too."
+    },
+    {
+      "wait": {
+        "for": {
+          "chat": "Carrot on a Stick gives no stats."
+        },
+        "timeout": 5
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "SWAP"
+        }
+      }
+    },
+    {
+      "slash": "/syb status"
+    },
+    {
+      "expect": {
+        "chat": "buffs unreadable: the game hides buffs from addons here"
+      }
+    },
+    {
+      "expect": {
+        "chat": "No-stat trinket (in raids): missing"
+      }
+    },
+    {
+      "slash": "/syb trinket 2",
+      "say": "Wearing one on purpose? /syb trinket 2 marks the trinket in slot 2 as fine."
+    },
+    {
+      "expect": {
+        "chat": "Carrot on a Stick now counts as a real trinket: no warning for it."
+      }
+    },
+    {
+      "wait": 1
+    },
+    {
+      "expect": {
+        "hidden": {
+          "text": "SWAP"
+        }
+      }
+    },
+    {
+      "slash": "/syb trinket",
+      "say": "/syb trinket lists what's in both slots."
+    },
+    {
+      "expect": {
+        "chat": "Trinket 2: Carrot on a Stick (fine) - your mark."
+      }
+    },
+    {
+      "run": "C_Secrets = nil; SANDBOX.world.equipment[13] = 12846; SANDBOX.world.player.instance = nil; SANDBOX.world.player.zone = 'Orgrimmar'; SANDBOX.FireEvent('PLAYER_ENTERING_WORLD', false, false)",
+      "say": "Back in town with the Commission on for your Scourgestone runs: no warning outside raids."
+    },
+    {
+      "wait": 2
+    },
+    {
+      "expect": {
+        "hidden": {
+          "text": "SWAP"
+        }
+      }
+    }
+  ]
+}

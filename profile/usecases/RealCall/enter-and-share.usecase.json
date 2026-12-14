@@ -1,0 +1,297 @@
+{
+  "title": "Know which bosses drop a Real, and tell your group",
+  "summary": "Entering a high-level dungeon, Real Call lists only the bosses that drop a Tarnished Undermine Real (and how many), and one click posts that list in party chat.",
+  "addons": [
+    "RealCall"
+  ],
+  "setup": {
+    "world": {
+      "base": "default",
+      "set": {
+        "player.level": 60,
+        "player.instance": {
+          "name": "Dire Maul",
+          "type": "party",
+          "instanceID": 429
+        },
+        "currencies.3469": {
+          "name": "Tarnished Undermine Real",
+          "quantity": 13,
+          "maxQuantity": 165,
+          "icon": 133784
+        },
+        "party": [
+          {
+            "name": "Brakka",
+            "class": "WARRIOR",
+            "level": 60,
+            "health": 5000,
+            "healthMax": 5000,
+            "leader": true
+          },
+          {
+            "name": "Elowen",
+            "class": "PRIEST",
+            "level": 60,
+            "health": 3500,
+            "healthMax": 3500
+          }
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "say": "You zone into Dire Maul. Real Call opens on its own with the bosses that drop a Real, wing by wing.",
+      "wait": {
+        "for": {
+          "shown": {
+            "text": "Reals in Dire Maul"
+          }
+        },
+        "timeout": 5
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "Alzzin the Wildshaper"
+        }
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "King Gordok"
+        }
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "x3"
+        }
+      }
+    },
+    {
+      "expect": {
+        "hidden": {
+          "text": "Captain Kromcrush"
+        }
+      },
+      "say": "Only the ones that drop it: in Dire Maul North that's King Gordok alone, for 3 Reals."
+    },
+    {
+      "hover": {
+        "text": "6 with no Real"
+      },
+      "say": "Hover a wing to see its bosses that drop none.",
+      "hold": 2
+    },
+    {
+      "expect": {
+        "tooltip": [
+          "Captain Kromcrush",
+          "Guard Mol'dar",
+          "Cho'Rush the Observer"
+        ]
+      }
+    },
+    {
+      "click": {
+        "text": "Share in party"
+      },
+      "say": "One click shares the list with your party."
+    },
+    {
+      "expect": {
+        "chat": "Reals in Dire Maul East (5): Pusillin, Zevrim Thornhoof, Hydrospawn, Lethtendris, Alzzin the Wildshaper"
+      }
+    },
+    {
+      "expect": {
+        "chat": "Reals in Dire Maul West (5): Tendris Warpwood, Magister Kalendris, Illyanna Ravenoak, Immol'thar, Prince Tortheldrin"
+      }
+    },
+    {
+      "expect": {
+        "chat": "Reals in Dire Maul North (3): King Gordok x3"
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "Shared"
+        }
+      }
+    },
+    {
+      "expect": {
+        "lua": "RealCallShareButton:IsEnabled()",
+        "equals": false
+      }
+    },
+    {
+      "wait": 3.5
+    },
+    {
+      "expect": {
+        "lua": "RealCallShareButton:IsEnabled()",
+        "equals": true
+      }
+    },
+    {
+      "slash": "/realcall scholo",
+      "say": "Any dungeon's list, any time: /realcall scholo."
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "Reals in Scholomance"
+        }
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "lich form only"
+        }
+      }
+    },
+    {
+      "click": {
+        "text": "Share in party"
+      },
+      "say": "A long list is split so no chat line gets cut off."
+    },
+    {
+      "expect": {
+        "chat": "Reals in Scholomance (13): Kirtonos the Herald"
+      }
+    },
+    {
+      "expect": {
+        "chat": "Reals in Scholomance, cont.: "
+      }
+    },
+    {
+      "expect": {
+        "lua": "(function() local m = 0 for _, l in ipairs(RealCall.ShareLines(RealCall.View(RealCall.FindInstance('strat')))) do m = math.max(m, #l) end for _, l in ipairs(RealCall.ShareLines(RealCall.View(RealCall.FindInstance('scholo')))) do m = math.max(m, #l) end return m <= 250 end)()",
+        "equals": true
+      }
+    },
+    {
+      "run": "SANDBOX.world.party = {}; SANDBOX.FireEvent('GROUP_ROSTER_UPDATE')",
+      "say": "Solo, the button is greyed out: there's no one to tell."
+    },
+    {
+      "wait": 3.5
+    },
+    {
+      "expect": {
+        "lua": "RealCallShareButton:IsEnabled()",
+        "equals": false
+      }
+    },
+    {
+      "click": {
+        "text": "Close"
+      }
+    },
+    {
+      "expect": {
+        "hidden": {
+          "frame": "RealCallFrame"
+        }
+      }
+    },
+    {
+      "run": "SANDBOX.world.player.instance = { name = 'Blackrock Depths', type = 'party', instanceID = 230 }; SANDBOX.FireEvent('PLAYER_ENTERING_WORLD', false, false)",
+      "say": "In Blackrock Depths most bosses drop nothing. The Seven are listed apart: the sources disagree about them."
+    },
+    {
+      "wait": {
+        "for": {
+          "shown": {
+            "text": "Reals in Blackrock Depths"
+          }
+        },
+        "timeout": 5
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "Emperor Dagran Thaurissan"
+        }
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "x2"
+        }
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "The Seven  (unconfirmed: reports disagree)"
+        }
+      }
+    },
+    {
+      "expect": {
+        "hidden": {
+          "text": "Lord Roccor"
+        }
+      }
+    },
+    {
+      "expect": {
+        "hidden": {
+          "text": "Gorosh the Dervish"
+        }
+      }
+    },
+    {
+      "run": "SANDBOX.world.loot = { { name = 'Chest of The Seven', source = 'GameObject-0-1-230-1-169243-0000000001', items = { { currency = 3469, count = 1 } } } }; SANDBOX.OpenLoot(1)",
+      "say": "If a Real does turn up in their chest, Real Call learns it and lists them from then on."
+    },
+    {
+      "expect": {
+        "chat": "A Real dropped from The Seven, which wasn't listed as dropping one"
+      }
+    },
+    {
+      "expect": {
+        "shown": {
+          "text": "seen dropping"
+        },
+        "hidden": {
+          "text": "(unconfirmed: reports disagree)"
+        }
+      }
+    },
+    {
+      "expect": {
+        "lua": "RealCallDB.learned['obj:169243'].instance",
+        "equals": "brd"
+      }
+    },
+    {
+      "run": "CloseLoot(); SANDBOX.world.player.instance = nil; SANDBOX.FireEvent('PLAYER_ENTERING_WORLD', false, false)",
+      "say": "Leaving the dungeon closes the list it opened by itself."
+    },
+    {
+      "wait": 3
+    },
+    {
+      "expect": {
+        "hidden": {
+          "frame": "RealCallFrame"
+        }
+      }
+    }
+  ]
+}
