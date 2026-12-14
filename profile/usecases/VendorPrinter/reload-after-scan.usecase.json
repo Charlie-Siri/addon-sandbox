@@ -1,0 +1,131 @@
+{
+  "title": "Reload after a scan, so RaidRations sees the new prices",
+  "summary": "WoW saves an addon's data to disk only when you reload or log out. When a scan finishes, Vendor Printer offers the reload, so RaidRations' Profit tab reads the new prices right away.",
+  "addons": [
+    "VendorPrinter"
+  ],
+  "setup": {
+    "world": "fixtures/sample.world.json",
+    "savedVariables": {
+      "VendorPrinter": {
+        "account": "fixtures/sample.VendorPrinter.account.lua",
+        "character": "fixtures/sample.VendorPrinter.character.lua"
+      }
+    },
+    "run": "VendorPrinterDB.settings.scanOnOpen = 'off'\nVendorPrinterDB.ahScanStarted = 0\nVP_UC_RELOADS = 0\nReloadUI = function() VP_UC_RELOADS = VP_UC_RELOADS + 1 end\nVP_UC_ITEM_SCANS = 0\nlocal realPrint = print\nprint = function(...) if tostring((...)):find('Item scan done', 1, true) then VP_UC_ITEM_SCANS = VP_UC_ITEM_SCANS + 1 end return realPrint(...) end"
+  },
+  "steps": [
+    {
+      "world": {
+        "open": "ah"
+      },
+      "say": "At the Auction House."
+    },
+    {
+      "wait": 1
+    },
+    {
+      "slash": "/vp scan",
+      "say": "A full scan, as usual."
+    },
+    {
+      "wait": {
+        "for": {
+          "shown": {
+            "text": "Reload now?"
+          }
+        },
+        "timeout": 30
+      }
+    },
+    {
+      "expect": {
+        "chat": "Full AH scan done in",
+        "shown": {
+          "text": "Full AH scan done."
+        }
+      }
+    },
+    {
+      "say": "When it ends, Vendor Printer offers a reload: until then the new prices exist only in game, not on disk where RaidRations reads them.",
+      "at": {
+        "text": "Reload now?"
+      }
+    },
+    {
+      "click": {
+        "text": "Later"
+      },
+      "say": "Later closes it. The prices still reach the disk at your next reload or logout."
+    },
+    {
+      "expect": {
+        "hidden": {
+          "text": "Reload now?"
+        },
+        "lua": "VP_UC_RELOADS",
+        "equals": 0
+      }
+    },
+    {
+      "slash": "/vp reagents",
+      "say": "An item scan asks too, once it's done."
+    },
+    {
+      "wait": {
+        "for": {
+          "shown": {
+            "text": "Item scan done."
+          }
+        },
+        "timeout": 600
+      }
+    },
+    {
+      "click": {
+        "text": "Reload"
+      },
+      "say": "Reload saves everything now: refresh RaidRations' Profit tab and the new prices are there."
+    },
+    {
+      "expect": {
+        "lua": "VP_UC_RELOADS",
+        "equals": 1,
+        "noErrors": true
+      }
+    },
+    {
+      "slash": "/vp reloadask",
+      "say": "Don't want the question? /vp reloadask turns it off, and on again."
+    },
+    {
+      "expect": {
+        "chat": "Offer a reload after each scan: off",
+        "lua": "VendorPrinterDB.settings.reloadAfterScan == false"
+      }
+    },
+    {
+      "slash": "/vp reagents"
+    },
+    {
+      "wait": {
+        "for": {
+          "lua": "VP_UC_ITEM_SCANS",
+          "equals": 2
+        },
+        "timeout": 600
+      }
+    },
+    {
+      "expect": {
+        "hidden": {
+          "text": "Reload now?"
+        },
+        "lua": "VP_UC_RELOADS",
+        "equals": 1
+      },
+      "say": "With it off, scans finish without asking.",
+      "hold": 3
+    }
+  ]
+}

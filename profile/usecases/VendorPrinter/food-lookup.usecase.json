@@ -1,0 +1,115 @@
+{
+  "title": "Which food gives which Well Fed buff, for RaidRations",
+  "summary": "Raid logs call every food buff \"Well Fed\"; only its spell ID differs. /vp foods records what each of your Cooking foods does and what the Well Fed buffs you list do, so RaidRations can pair them by their stats and count demand per food.",
+  "addons": [
+    "VendorPrinter"
+  ],
+  "setup": {
+    "world": "fixtures/sample.world.json",
+    "savedVariables": {
+      "VendorPrinter": {
+        "account": "fixtures/sample.VendorPrinter.account.lua",
+        "character": "fixtures/sample.VendorPrinter.character.lua"
+      }
+    },
+    "run": "VendorPrinterDB.settings.scanOnOpen = 'off'\nVP_UC_RELOADS = 0\nReloadUI = function() VP_UC_RELOADS = VP_UC_RELOADS + 1 end\nlocal tips = {\n  [2683] = \"Use: Restores 294 health over 18 sec. Must remain seated while eating. If you spend at least 10 seconds eating you will become well fed and gain 4 Stamina and Spirit for 15 min.\",\n  [2680] = \"Use: Restores 61 health over 15 sec. Must remain seated while eating. If you spend at least 10 seconds eating you will become well fed and gain 2 Stamina and Spirit for 15 min.\",\n}\nC_TooltipInfo.GetItemByID = function(id)\n  local name = C_Item.GetItemNameByID(id)\n  if not name then return { lines = {} } end\n  return { lines = { { leftText = name }, { leftText = \"Requires Level 5\" }, { leftText = tips[id] or \"Use: Restores 61 health over 15 sec. Must remain seated while eating.\" } } }\nend\nlocal buffs = { [1249520] = \"Stamina and Spirit increased by 4.\", [1249927] = \"Stamina and Spirit increased by 2.\" }\nlocal realName = C_Spell.GetSpellName\nC_Spell.GetSpellName = function(id) if buffs[id] then return \"Well Fed\" end return realName(id) end\nC_Spell.GetSpellDescription = function(id) return buffs[id] or \"\" end"
+  },
+  "steps": [
+    {
+      "slash": "/vp foods 1249520 1249927 999999999",
+      "say": "RaidRations' Profit tab (Cooking) gives this command with the Well Fed IDs seen in raids: paste it in chat."
+    },
+    {
+      "expect": {
+        "chat": "Looking up"
+      }
+    },
+    {
+      "wait": {
+        "for": {
+          "shown": {
+            "text": "Reload now?"
+          }
+        },
+        "timeout": 30
+      }
+    },
+    {
+      "expect": {
+        "chat": "Food lookup done:"
+      }
+    },
+    {
+      "expect": {
+        "chat": "not found: 999999999"
+      },
+      "say": "An ID the game doesn't know is named, so you can tell RaidRations is out of date or the ID is wrong."
+    },
+    {
+      "expect": {
+        "lua": "VendorPrinterDB.foods.buffs[1249520].text",
+        "equals": "Stamina and Spirit increased by 4."
+      }
+    },
+    {
+      "expect": {
+        "lua": "VendorPrinterDB.foods.buffs[999999999] == nil",
+        "equals": true
+      }
+    },
+    {
+      "expect": {
+        "lua": "VendorPrinterDB.foods.items[2683].name",
+        "equals": "Crab Cake"
+      }
+    },
+    {
+      "expect": {
+        "lua": "VendorPrinterDB.foods.items[2683].text:find('gain 4 Stamina and Spirit', 1, true) ~= nil",
+        "equals": true
+      },
+      "say": "Each food keeps only its \"Use:\" line: the stats its Well Fed gives."
+    },
+    {
+      "say": "As after a scan, it offers the reload that writes this to disk where RaidRations reads it.",
+      "at": {
+        "text": "Reload now?"
+      }
+    },
+    {
+      "click": {
+        "text": "Reload"
+      }
+    },
+    {
+      "expect": {
+        "lua": "VP_UC_RELOADS",
+        "equals": 1
+      }
+    },
+    {
+      "slash": "/vp foods",
+      "say": "Without IDs it still records the foods, for when you only learned new recipes."
+    },
+    {
+      "wait": {
+        "for": {
+          "shown": {
+            "text": "Reload now?"
+          }
+        },
+        "timeout": 30
+      }
+    },
+    {
+      "expect": {
+        "chat": "0 of 0 Well Fed buffs"
+      }
+    },
+    {
+      "click": {
+        "text": "Later"
+      }
+    }
+  ]
+}
